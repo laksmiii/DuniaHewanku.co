@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dunia Hewanku - Belajar & Bermain Mengenal Hewan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka untuk tipografi bulat yang ramah anak PAUD -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Dasar & Font Ramah Anak */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #4FACFE 0%, #B3ECFF 62%, #8CE99A 62%, #40C057 100%);
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* Scrollbar halus khusus Katalog Materi & Peta 20 Level */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #F59F00;
+            border-radius: 10px;
+        }
+
+        /* Efek Siluet Hitam untuk Zona Juara (Level 16-20) */
+        .animal-silhouette svg {
+            filter: brightness(0) saturate(100%) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25));
+            transition: filter 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .animal-revealed svg {
+            filter: none;
+            transform: scale(1.06);
+        }
+
+        /* Tombol 3D Bouncy Ramah Sentuhan Anak PAUD */
+        .btn-bouncy {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 10px 18px rgba(0, 0, 0, 0.12);
+        }
+        .btn-bouncy:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .btn-bouncy:active {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Animasi Awan Bergerak */
+        @keyframes floatCloud {
+            0% { transform: translateX(-160px); }
+            100% { transform: translateX(calc(100vw + 160px)); }
+        }
+        .cloud-slow {
+            animation: floatCloud 44s linear infinite;
+        }
+        .cloud-medium {
+            animation: floatCloud 30s linear infinite;
+        }
+
+        /* Animasi Mengambang Lembut untuk Kartu Hewan */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.02); }
+        }
+        .animate-float {
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        /* Animasi Denyut Tombol Utama */
+        @keyframes pulseBig {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-pulse-big {
+            animation: pulseBig 2.1s ease-in-out infinite;
+        }
+
+        /* Animasi Goyang Lembut saat Jawaban Belum Tepat */
+        @keyframes gentleWobble {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-10px) rotate(-3deg); }
+            40% { transform: translateX(10px) rotate(3deg); }
+            60% { transform: translateX(-6px) rotate(-2deg); }
+            80% { transform: translateX(6px) rotate(2deg); }
+        }
+        .animate-wobble {
+            animation: gentleWobble 0.5s ease-in-out;
+        }
+
+        /* Animasi Pop Bintang */
+        @keyframes popStar {
+            0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+            70% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-pop-star {
+            animation: popStar 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Canvas Konfeti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between overflow-hidden" onclick="unlockAudioOnFirstTap()">
+
+    <!-- LATAR BELAKANG KARTUN CERIA (MATAHARI, AWAN, BUKIT, BUNGA) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Matahari Tersenyum -->
+        <div class="absolute top-14 right-4 sm:top-16 sm:right-10 w-14 h-14 sm:w-20 sm:h-20 animate-float opacity-95">
+            <svg viewBox="0 0 120 120" class="w-full h-full">
+                <g stroke="#FFD43B" stroke-width="8" stroke-linecap="round">
+                    <line x1="60" y1="6" x2="60" y2="20" />
+                    <line x1="60" y1="100" x2="60" y2="114" />
+                    <line x1="6" y1="60" x2="20" y2="60" />
+                    <line x1="100" y1="60" x2="114" y2="60" />
+                    <line x1="22" y1="22" x2="32" y2="32" />
+                    <line x1="88" y1="88" x2="98" y2="98" />
+                    <line x1="98" y1="22" x2="88" y2="32" />
+                    <line x1="32" y1="88" x2="22" y2="98" />
+                </g>
+                <circle cx="60" cy="60" r="34" fill="#FFE066" stroke="#FAB005" stroke-width="4"/>
+                <circle cx="48" cy="54" r="4" fill="#495057"/>
+                <circle cx="72" cy="54" r="4" fill="#495057"/>
+                <path d="M 48 68 Q 60 78 72 68" stroke="#495057" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="41" cy="62" r="4" fill="#FFA8A8" opacity="0.7"/>
+                <circle cx="79" cy="62" r="4" fill="#FFA8A8" opacity="0.7"/>
+            </svg>
+        </div>
+
+        <!-- Awan Kartun -->
+        <div class="cloud-slow absolute top-14 left-0 opacity-90 w-32 sm:w-44">
+            <svg viewBox="0 0 200 90" class="w-full">
+                <path d="M45,75 L155,75 C175,75 188,60 185,43 C182,28 168,20 153,22 C146,8 130,2 114,6 C100,10 91,20 88,32 C78,26 64,28 55,37 C40,37 28,48 30,62 C32,70 38,75 45,75 Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+        <div class="cloud-medium absolute top-28 left-0 opacity-80 w-24 sm:w-36" style="animation-delay: -15s;">
+            <svg viewBox="0 0 200 90" class="w-full">
+                <path d="M45,75 L155,75 C175,75 188,60 185,43 C182,28 168,20 153,22 C146,8 130,2 114,6 C100,10 91,20 88,32 C78,26 64,28 55,37 C40,37 28,48 30,62 C32,70 38,75 45,75 Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+
+        <!-- Bukit Hijau & Bunga -->
+        <div class="absolute bottom-0 left-0 right-0 h-[38vh]">
+            <svg viewBox="0 0 1440 320" preserveAspectRatio="none" class="w-full h-full">
+                <path fill="#69DB7C" d="M0,96L80,112C160,128,320,160,480,154.7C640,149,800,107,960,101.3C1120,96,1280,128,1360,144L1440,160L1440,320L0,320Z"></path>
+                <path fill="#40C057" d="M0,192L120,181.3C240,171,480,149,720,165.3C960,181,1200,235,1320,261.3L1440,288L1440,320L0,320Z"></path>
+            </svg>
+            <div class="absolute bottom-3 left-6 text-2xl sm:text-4xl">🌼</div>
+            <div class="absolute bottom-7 left-1/4 text-xl sm:text-3xl">🌷</div>
+            <div class="absolute bottom-4 right-1/3 text-2xl sm:text-4xl">🌸</div>
+            <div class="absolute bottom-8 right-8 text-xl sm:text-3xl">🌻</div>
+        </div>
+    </div>
+
+    <!-- Canvas Konfeti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- HEADER NAVIGASI ATAS -->
+    <header class="relative z-30 w-full px-3 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2">
+        <!-- Kiri: Tombol Menu Utama & Peta 20 Level -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="btn-home" onclick="goHome()" aria-label="Menu Utama" class="hidden btn-bouncy bg-white border-4 border-sky-400 text-sky-600 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 items-center gap-1.5 font-bold text-xs sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🏠</span>
+                <span class="hidden sm:inline">Menu</span>
+            </button>
+
+            <button id="btn-map-nav" onclick="openLevelMap()" aria-label="Peta 20 Level" class="hidden btn-bouncy bg-white border-4 border-amber-400 text-amber-700 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 items-center gap-1.5 font-bold text-xs sm:text-base cursor-pointer">
+                <span class="text-lg sm:text-xl">🗺️</span>
+                <span class="hidden sm:inline">Peta Level</span>
+            </button>
+        </div>
+
+        <!-- Penghitung Progres Level & Skor Bintang -->
+        <div id="gameplay-hud" class="hidden bg-white/95 border-4 border-amber-400 rounded-full px-3 py-1 sm:px-5 sm:py-1.5 shadow-lg items-center gap-2 sm:gap-3">
+            <span id="zone-badge" class="hidden md:inline-block bg-purple-100 text-purple-800 font-bold px-2.5 py-0.5 rounded-full text-xs">
+                Zona Pemula
+            </span>
+            <span id="question-counter" class="bg-sky-500 text-white font-bold px-3 py-0.5 rounded-full text-xs sm:text-base">
+                Level 1 / 20
+            </span>
+            <span class="font-bold text-amber-600 text-xs sm:text-base flex items-center gap-1">
+                <span class="text-base sm:text-xl">⭐</span>
+                <span id="star-counter">0 / 20</span>
+            </span>
+            <span class="hidden lg:inline-flex font-bold text-emerald-600 text-sm items-center gap-1 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                <span>Skor:</span>
+                <span id="score-counter">0</span>
+            </span>
+        </div>
+
+        <!-- Tombol Kontrol Musik, Narasi, & Ulangi -->
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+            <button id="btn-toggle-bgm" onclick="toggleBGM()" aria-label="Musik Latar" class="btn-bouncy bg-white border-4 border-purple-400 text-purple-700 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1 font-bold text-xs sm:text-base cursor-pointer">
+                <span id="bgm-icon" class="text-base sm:text-xl">🎵</span>
+                <span id="bgm-label" class="hidden lg:inline">Musik: ON</span>
+            </button>
+
+            <button id="btn-toggle-voice" onclick="toggleVoice()" aria-label="Suara Narasi" class="btn-bouncy bg-white border-4 border-emerald-400 text-emerald-700 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1 font-bold text-xs sm:text-base cursor-pointer">
+                <span id="voice-icon" class="text-base sm:text-xl">🗣️</span>
+                <span id="voice-label" class="hidden lg:inline">Suara: ON</span>
+            </button>
+
+            <button id="btn-repeat-voice" onclick="repeatInstruction()" aria-label="Dengarkan Lagi" class="hidden btn-bouncy bg-amber-400 border-4 border-amber-500 text-amber-950 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 items-center gap-1.5 font-bold text-xs sm:text-base cursor-pointer">
+                <span class="text-base sm:text-xl">🔊</span>
+                <span class="hidden sm:inline">Dengarkan</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- AREA KONTEN UTAMA -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 overflow-hidden">
+
+        <!-- =================================================================
+             1. LAYAR AWAL (HOME SCREEN - DUNIA HEWANKU)
+             ================================================================= -->
+        <section id="home-screen" class="flex flex-col items-center justify-center text-center w-full max-w-2xl px-2">
+            <!-- Barisan 4 Ikon Hewan Lucu -->
+            <div class="flex items-center justify-center gap-2 sm:gap-4 mb-3 sm:mb-4">
+                <div class="w-16 h-16 sm:w-22 sm:h-22 bg-white/90 rounded-3xl p-2 border-4 border-amber-300 shadow-md animate-float" style="animation-delay: 0s;" id="home-preview-1"></div>
+                <div class="w-16 h-16 sm:w-22 sm:h-22 bg-white/90 rounded-3xl p-2 border-4 border-sky-300 shadow-md animate-float" style="animation-delay: 0.4s;" id="home-preview-2"></div>
+                <div class="w-16 h-16 sm:w-22 sm:h-22 bg-white/90 rounded-3xl p-2 border-4 border-rose-300 shadow-md animate-float" style="animation-delay: 0.8s;" id="home-preview-3"></div>
+                <div class="w-16 h-16 sm:w-22 sm:h-22 bg-white/90 rounded-3xl p-2 border-4 border-emerald-300 shadow-md animate-float" style="animation-delay: 1.2s;" id="home-preview-4"></div>
+            </div>
+
+            <!-- Kartu Judul Game -->
+            <div class="bg-white/95 border-8 border-amber-400 rounded-[36px] p-4 sm:p-7 shadow-2xl mb-4 sm:mb-6 w-full">
+                <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-4 py-1 rounded-full text-xs sm:text-sm mb-2">
+                    Edukasi Anak PAUD • Usia 4–6 Tahun
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-bold tracking-tight leading-tight mb-1.5">
+                    <span class="text-orange-500">Dunia</span> <span class="text-sky-500">Hewanku</span>
+                </h1>
+                <p class="text-amber-600 text-lg sm:text-2xl font-bold mb-1.5">
+                    Belajar &amp; Bermain Mengenal Hewan
+                </p>
+                <p id="voice-status-hint" class="text-xs sm:text-sm text-slate-500 font-medium">
+                    Kenali 20 jenis hewan beserta suaranya lalu taklukkan 20 level petualangan!
+                </p>
+            </div>
+
+            <!-- Tombol Navigasi Utama (Materi, Peta 20 Level, Mulai Bermain) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3.5 w-full">
+                <button onclick="openMaterialMenu()" class="btn-bouncy w-full sm:w-auto bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white text-amber-950 text-base sm:text-xl font-bold px-5 py-3.5 sm:px-6 sm:py-4 rounded-full flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-xl sm:text-2xl">📚</span>
+                    <span>BELAJAR HEWAN</span>
+                </button>
+
+                <button onclick="openLevelMap()" class="btn-bouncy w-full sm:w-auto bg-gradient-to-b from-sky-400 to-sky-600 border-4 border-white text-white text-base sm:text-xl font-bold px-5 py-3.5 sm:px-6 sm:py-4 rounded-full flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-xl sm:text-2xl">🗺️</span>
+                    <span>PETA 20 LEVEL</span>
+                </button>
+
+                <button onclick="startGame()" class="btn-bouncy animate-pulse-big w-full sm:w-auto bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-white text-white text-base sm:text-xl font-bold px-6 py-3.5 sm:px-7 sm:py-4 rounded-full flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-xl sm:text-2xl">▶️</span>
+                    <span>MULAI BERMAIN</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             2. MENU MATERI INTERAKTIF ("BELAJAR HEWAN")
+             ================================================================= -->
+        <section id="material-screen" class="hidden flex-col items-center justify-between w-full h-full py-1 sm:py-2">
+            <!-- Header & Filter Kategori -->
+            <div class="bg-white/95 border-4 border-amber-400 rounded-3xl px-4 py-2 sm:px-6 sm:py-3 shadow-md w-full max-w-5xl">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2 mb-2">
+                    <div class="text-center sm:text-left">
+                        <h2 class="text-lg sm:text-2xl font-bold text-slate-800">
+                            📚 Ensiklopedia Mini Dunia Hewanku
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                            Sentuh kartu hewan untuk mendengar bunyi dan mengenal ciri-cirinya!
+                        </p>
+                    </div>
+                    <button onclick="openLevelMap()" class="btn-bouncy bg-gradient-to-b from-emerald-400 to-emerald-600 border-3 border-white text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                        <span>🗺️</span>
+                        <span>Ke Peta 20 Level</span>
+                    </button>
+                </div>
+
+                <!-- Filter Kategori Sederhana -->
+                <div id="material-filters" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+                    <button onclick="filterMaterials('all')" data-cat="all" class="mat-filter-btn bg-amber-400 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-amber-500 cursor-pointer">
+                        🌟 Semua (20)
+                    </button>
+                    <button onclick="filterMaterials('ternak')" data-cat="ternak" class="mat-filter-btn bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-slate-200 cursor-pointer">
+                        🏡 Peliharaan &amp; Ternak
+                    </button>
+                    <button onclick="filterMaterials('liar')" data-cat="liar" class="mat-filter-btn bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-slate-200 cursor-pointer">
+                        🦁 Liar &amp; Hutan
+                    </button>
+                    <button onclick="filterMaterials('air_serangga')" data-cat="air_serangga" class="mat-filter-btn bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-slate-200 cursor-pointer">
+                        🌊 Air &amp; Serangga
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu 20 Hewan (Scrollable) -->
+            <div id="material-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5 w-full max-w-5xl flex-1 overflow-y-auto custom-scroll my-2 pr-1">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             3. MENU PETA 20 LEVEL DENGAN 4 ZONA TINGKATAN SOAL
+             ================================================================= -->
+        <section id="level-map-screen" class="hidden flex-col items-center justify-between w-full h-full py-1 sm:py-2">
+            <!-- Header Peta Level -->
+            <div class="bg-white/95 border-4 border-sky-400 rounded-3xl px-4 py-2 sm:px-6 sm:py-3 shadow-md w-full max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-2">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-lg sm:text-2xl font-bold text-slate-800">
+                        🗺️ Peta Petualangan 20 Level
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                        Koleksi Bintang: <strong id="map-stars-summary" class="text-amber-600">0 / 20 ⭐</strong> • Skor: <strong id="map-score-summary" class="text-emerald-600">0</strong>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openMaterialMenu()" class="btn-bouncy bg-amber-300 border-3 border-white text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full flex items-center gap-1 cursor-pointer">
+                        <span>📚</span>
+                        <span>Materi</span>
+                    </button>
+                    <button onclick="unlockAllLevels()" class="btn-bouncy bg-gradient-to-b from-purple-400 to-purple-600 border-3 border-white text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                        <span>🔓</span>
+                        <span>Buka Semua Level</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kontainer 4 Zona Tingkatan Kesulitan -->
+            <div id="level-zones-container" class="w-full max-w-5xl flex-1 overflow-y-auto custom-scroll my-2 pr-1 space-y-3 sm:space-y-4">
+                <!-- Diisi dinamis 4 Zona x 5 Level -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4. LAYAR PERMAINAN UTAMA (LEVEL 1–20 DENGAN 4 TIPE SOAL)
+             ================================================================= -->
+        <section id="game-screen" class="hidden flex-col items-center justify-between w-full h-full py-1 sm:py-2">
+            <!-- Panel Instruksi / Petunjuk Ciri Atas -->
+            <div class="bg-white/95 border-4 border-sky-400 rounded-3xl px-4 py-2 sm:px-7 sm:py-2.5 shadow-md text-center w-full max-w-4xl">
+                <div id="clue-badge" class="hidden inline-block bg-amber-100 text-amber-800 font-bold px-3 py-0.5 rounded-full text-xs sm:text-sm mb-1">
+                    🔍 Petunjuk Ciri &amp; Habitat
+                </div>
+                <h2 id="question-prompt" class="text-base sm:text-2xl font-bold text-slate-800 leading-snug">
+                    Hewan apakah gambar di bawah ini?
+                </h2>
+                <p id="question-subprompt" class="text-xs sm:text-sm text-slate-500 font-medium">
+                    Sentuh gambar hewan untuk mendengar suaranya, lalu pilih nama hewan yang benar!
+                </p>
+            </div>
+
+            <!-- Area Tengah: Kartu Hewan / Kartu Petunjuk / Siluet Misterius -->
+            <div id="center-visual-wrapper" onclick="playCurrentAnimalSound()" class="relative group cursor-pointer my-auto flex flex-col items-center">
+                <div id="animal-card-container" class="w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 bg-white border-8 border-amber-400 rounded-[36px] p-3 sm:p-4 shadow-2xl flex items-center justify-center animate-float transition-transform group-hover:scale-105 group-active:scale-95">
+                    <!-- SVG Ilustrasi Hewan atau Kartu Teka-teki dirender di sini -->
+                </div>
+                <!-- Lencana Tombol Dengarkan Suara Hewan -->
+                <button id="btn-animal-sound-badge" type="button" class="mt-2 bg-amber-300 hover:bg-amber-400 border-3 border-white text-amber-950 font-bold text-xs sm:text-base px-4 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                    <span>🐾</span>
+                    <span id="animal-sound-label">Bunyi Hewan: "Meong!"</span>
+                </button>
+            </div>
+
+            <!-- Area Bawah: Tombol Pilihan Jawaban Dinamis (2, 3, atau 4 Pilihan) -->
+            <div id="choices-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-4xl mb-1 sm:mb-2">
+                <!-- Tombol Pilihan Besar dirender dinamis di sini -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             5. LAYAR KEMENANGAN AKHIR (SETELAH LEVEL 20 SELESAI)
+             ================================================================= -->
+        <section id="victory-screen" class="hidden flex-col items-center justify-center text-center w-full max-w-2xl px-4">
+            <div class="bg-white/95 border-8 border-amber-400 rounded-[40px] p-6 sm:p-8 shadow-2xl w-full">
+                <div class="text-5xl sm:text-7xl mb-2 animate-bounce">🏆</div>
+                <h2 class="text-3xl sm:text-5xl font-bold text-amber-500 mb-2">
+                    JUARA DUNIA HEWANKU!
+                </h2>
+                <p id="victory-summary-text" class="text-slate-600 text-base sm:text-xl font-medium mb-4">
+                    Luar biasa! Kamu berhasil menyelesaikan seluruh 20 level petualangan mengenal hewan!
+                </p>
+
+                <!-- Kotak Ringkasan Skor & Bintang -->
+                <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-4 mb-6 flex items-center justify-around">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-700 uppercase">Total Bintang</div>
+                        <div id="final-stars-text" class="text-2xl sm:text-4xl font-bold text-amber-500">20 / 20 ⭐</div>
+                    </div>
+                    <div class="w-1 h-12 bg-amber-200 rounded-full"></div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-emerald-700 uppercase">Total Skor</div>
+                        <div id="final-score-text" class="text-2xl sm:text-4xl font-bold text-emerald-600">200</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="openLevelMap()" class="btn-bouncy w-full sm:w-auto bg-gradient-to-b from-sky-400 to-sky-600 border-4 border-white text-white text-lg sm:text-xl font-bold px-7 py-3.5 rounded-full inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🗺️</span>
+                        <span>Peta 20 Level</span>
+                    </button>
+                    <button onclick="goHome()" class="btn-bouncy w-full sm:w-auto bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-white text-amber-950 text-lg sm:text-xl font-bold px-7 py-3.5 rounded-full inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🏠</span>
+                        <span>Menu Utama</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DETAIL MATERI HEWAN (SAAT KARTU DI MENU BELAJAR HEWAN DIKETUK) -->
+    <div id="material-detail-modal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-8 border-amber-400 rounded-[36px] p-5 sm:p-7 max-w-md w-full text-center shadow-2xl">
+            <span id="mat-modal-badge" class="inline-block bg-sky-100 text-sky-800 font-bold px-3.5 py-0.5 rounded-full text-xs sm:text-sm mb-2">
+                🏡 Peliharaan &amp; Ternak
+            </span>
+            <div id="mat-modal-svg" class="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-2 bg-amber-50 border-4 border-amber-300 rounded-3xl p-2 flex items-center justify-center animate-float">
+                <!-- Ikon SVG hewan -->
+            </div>
+            <h3 id="mat-modal-title" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-1">
+                KUCING
+            </h3>
+            <div id="mat-modal-sound" class="text-amber-600 font-bold text-base sm:text-lg mb-2">
+                Bunyi: "Meong! Meong!"
+            </div>
+            <p id="mat-modal-fact" class="text-slate-600 text-sm sm:text-lg font-medium mb-5 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3">
+                Kucing suka makan ikan, berbulu lembut, dan berbunyi meong!
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <button id="btn-mat-sound" type="button" class="btn-bouncy bg-amber-300 border-3 border-amber-400 text-amber-950 font-bold text-sm sm:text-base py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🐾</span>
+                    <span>Bunyi Hewan</span>
+                </button>
+                <button id="btn-mat-repeat" type="button" class="btn-bouncy bg-sky-400 border-3 border-sky-500 text-white font-bold text-sm sm:text-base py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🔊</span>
+                    <span>Dengarkan Lagi</span>
+                </button>
+            </div>
+            <button onclick="closeMaterialModal()" class="btn-bouncy w-full bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-white text-white text-lg font-bold py-3 rounded-full cursor-pointer">
+                Selesai Belajar ✔️
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL UMPAN BALIK POSITIF & TOMBOL LANJUT LEVEL BERIKUTNYA -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-8 border-emerald-400 rounded-[36px] p-5 sm:p-7 max-w-md w-full text-center shadow-2xl">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-2 bg-amber-50 border-4 border-amber-300 rounded-3xl p-2 flex items-center justify-center" id="modal-animal-svg">
+                <!-- Ikon hewan yang benar -->
+            </div>
+            <div class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 font-bold px-4 py-1 rounded-full text-sm sm:text-base mb-1">
+                <span>+1 Bintang ⭐</span>
+                <span>•</span>
+                <span>+10 Poin</span>
+            </div>
+            <h3 id="modal-feedback-title" class="text-2xl sm:text-4xl font-bold text-emerald-600 mb-1">
+                Benar! Ini Kucing!
+            </h3>
+            <p id="modal-feedback-desc" class="text-slate-600 text-sm sm:text-lg font-medium mb-5">
+                Suara kucing berbunyi "Meong! Meong!"
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button onclick="openLevelMapFromModal()" class="btn-bouncy w-full sm:w-auto bg-slate-100 border-3 border-slate-300 text-slate-700 text-base font-bold px-4 py-3 rounded-full cursor-pointer">
+                    🗺️ Peta
+                </button>
+                <button id="btn-next-question" onclick="goToNextLevel()" class="btn-bouncy w-full sm:flex-1 bg-gradient-to-b from-amber-400 to-amber-500 border-4 border-white text-amber-950 text-base sm:text-xl font-bold px-5 py-3 rounded-full inline-flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Lanjut Level Berikutnya</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. SISTEM AUDIO WEB (MUSIK LATAR BGM, EFEK SUARA, & SUARA HEWAN SINTETIS)
+           ========================================================================= */
+        let audioCtx = null;
+        let bgmEnabled = true;
+        let voiceEnabled = true;
+        let bgmPlaying = false;
+        let bgmGainNode = null;
+        let bgmTimer = null;
+        let bgmStep = 0;
+
+        // Melodi Xylophone Ceria untuk Latar Belakang Anak PAUD
+        const BGM_MELODY = [
+            { f: 523.25, d: 0.25 }, { f: 659.25, d: 0.25 }, { f: 783.99, d: 0.25 }, { f: 659.25, d: 0.25 },
+            { f: 698.46, d: 0.25 }, { f: 880.00, d: 0.25 }, { f: 783.99, d: 0.5 },
+            { f: 587.33, d: 0.25 }, { f: 659.25, d: 0.25 }, { f: 698.46, d: 0.25 }, { f: 587.33, d: 0.25 },
+            { f: 659.25, d: 0.25 }, { f: 587.33, d: 0.25 }, { f: 523.25, d: 0.5 },
+            { f: 783.99, d: 0.25 }, { f: 659.25, d: 0.25 }, { f: 880.00, d: 0.25 }, { f: 783.99, d: 0.25 },
+            { f: 698.46, d: 0.25 }, { f: 659.25, d: 0.25 }, { f: 587.33, d: 0.5 },
+            { f: 659.25, d: 0.25 }, { f: 783.99, d: 0.25 }, { f: 659.25, d: 0.25 }, { f: 587.33, d: 0.25 },
+            { f: 523.25, d: 0.75 }, { f: 0, d: 0.25 }
+        ];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                bgmGainNode = audioCtx.createGain();
+                bgmGainNode.gain.setValueAtTime(0.075, audioCtx.currentTime);
+                bgmGainNode.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function unlockAudioOnFirstTap() {
+            initAudio();
+            if (bgmEnabled && !bgmPlaying) {
+                startBGM();
+            }
+        }
+
+        function startBGM() {
+            initAudio();
+            if (bgmPlaying || !bgmEnabled) return;
+            bgmPlaying = true;
+            bgmStep = 0;
+            scheduleNextBGMNote();
+        }
+
+        function stopBGM() {
+            bgmPlaying = false;
+            if (bgmTimer) {
+                clearTimeout(bgmTimer);
+                bgmTimer = null;
+            }
+        }
+
+        function scheduleNextBGMNote() {
+            if (!bgmPlaying || !bgmEnabled) return;
+            const note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+            const tempoStepMs = 350;
+
+            if (note.f > 0 && audioCtx && bgmGainNode) {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const env = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(note.f, now);
+
+                env.gain.setValueAtTime(0.001, now);
+                env.gain.linearRampToValueAtTime(0.75, now + 0.02);
+                env.gain.exponentialRampToValueAtTime(0.001, now + note.d * 0.95);
+
+                osc.connect(env);
+                env.connect(bgmGainNode);
+                osc.start(now);
+                osc.stop(now + note.d);
+            }
+
+            bgmStep++;
+            bgmTimer = setTimeout(scheduleNextBGMNote, tempoStepMs);
+        }
+
+        // Mengecilkan musik latar secara halus saat narator berbicara (Auto-Ducking)
+        function duckBGM(isSpeaking) {
+            if (!audioCtx || !bgmGainNode) return;
+            const targetVol = isSpeaking ? 0.015 : 0.075;
+            bgmGainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+            bgmGainNode.gain.linearRampToValueAtTime(targetVol, audioCtx.currentTime + 0.18);
+        }
+
+        function toggleBGM() {
+            initAudio();
+            bgmEnabled = !bgmEnabled;
+            const icon = document.getElementById('bgm-icon');
+            const label = document.getElementById('bgm-label');
+            const btn = document.getElementById('btn-toggle-bgm');
+
+            if (bgmEnabled) {
+                icon.textContent = '🎵';
+                label.textContent = 'Musik: ON';
+                btn.classList.remove('opacity-60');
+                startBGM();
+                playPopSound();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Musik: OFF';
+                btn.classList.add('opacity-60');
+                stopBGM();
+            }
+        }
+
+        function toggleVoice() {
+            initAudio();
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            const label = document.getElementById('voice-label');
+            const btn = document.getElementById('btn-toggle-voice');
+
+            if (voiceEnabled) {
+                icon.textContent = '🗣️';
+                label.textContent = 'Suara: ON';
+                btn.classList.remove('opacity-60');
+                playPopSound();
+                if (currentInstructionText) speakText(currentInstructionText);
+            } else {
+                icon.textContent = '🤐';
+                label.textContent = 'Suara: OFF';
+                btn.classList.add('opacity-60');
+                cancelSpeech();
+            }
+        }
+
+        function playPopSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        }
+
+        function playSuccessSound() {
+            initAudio();
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const startTime = audioCtx.currentTime + idx * 0.085;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.26, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.3);
+            });
+        }
+
+        function playGentleBounceSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.18);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.18);
+        }
+
+        function playVictoryFanfare() {
+            initAudio();
+            const melody = [
+                { f: 523.25, t: 0, d: 0.15 },
+                { f: 659.25, t: 0.15, d: 0.15 },
+                { f: 783.99, t: 0.3, d: 0.15 },
+                { f: 1046.50, t: 0.45, d: 0.4 },
+                { f: 783.99, t: 0.85, d: 0.15 },
+                { f: 1046.50, t: 1.05, d: 0.6 }
+            ];
+            melody.forEach(note => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const st = audioCtx.currentTime + note.t;
+                osc.frequency.setValueAtTime(note.f, st);
+                gain.gain.setValueAtTime(0.28, st);
+                gain.gain.exponentialRampToValueAtTime(0.01, st + note.d);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(st);
+                osc.stop(st + note.d);
+            });
+        }
+
+        // Efek suara sintetis khas untuk 20 hewan saat kartu hewan diklik
+        function playAnimalSynthEffect(animalId) {
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            const makeTone = (type, fStart, fMid, fEnd, tOffset, dur, vol = 0.22) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(fStart, now + tOffset);
+                if (fMid) osc.frequency.linearRampToValueAtTime(fMid, now + tOffset + dur * 0.45);
+                osc.frequency.exponentialRampToValueAtTime(fEnd, now + tOffset + dur);
+                gain.gain.setValueAtTime(0.001, now + tOffset);
+                gain.gain.linearRampToValueAtTime(vol, now + tOffset + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + tOffset + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + tOffset);
+                osc.stop(now + tOffset + dur);
+            };
+
+            switch (animalId) {
+                case 'kucing': // Meong lembut
+                    makeTone('triangle', 460, 760, 410, 0, 0.55);
+                    break;
+                case 'gajah': // Terompet belalai gajah
+                    makeTone('sawtooth', 260, 620, 480, 0, 0.6, 0.18);
+                    break;
+                case 'bebek': // Kwek-kwek
+                    makeTone('sawtooth', 380, 290, 250, 0, 0.16, 0.18);
+                    makeTone('sawtooth', 370, 280, 240, 0.22, 0.18, 0.18);
+                    break;
+                case 'anjing': // Guk-guk
+                    makeTone('sawtooth', 250, 440, 170, 0, 0.15, 0.2);
+                    makeTone('sawtooth', 270, 460, 180, 0.22, 0.16, 0.2);
+                    break;
+                case 'burung': // Cuit-cuit tinggi
+                    makeTone('sine', 1650, 2250, 1850, 0, 0.12);
+                    makeTone('sine', 1850, 2450, 1950, 0.16, 0.14);
+                    makeTone('sine', 1750, 2350, 2100, 0.34, 0.15);
+                    break;
+                case 'sapi': // Moooo rendah
+                    makeTone('sawtooth', 145, 165, 125, 0, 0.72, 0.18);
+                    break;
+                case 'kodok': // Krok-krok
+                    makeTone('square', 210, 350, 170, 0, 0.14, 0.14);
+                    makeTone('square', 230, 370, 180, 0.22, 0.15, 0.14);
+                    break;
+                case 'singa': // Auman singa rendah
+                    makeTone('sawtooth', 175, 115, 78, 0, 0.65, 0.22);
+                    break;
+                case 'kelinci': // Cicit imut & lompatan
+                    makeTone('sine', 950, 1350, 1100, 0, 0.12, 0.18);
+                    makeTone('sine', 1050, 1450, 1200, 0.16, 0.12, 0.18);
+                    break;
+                case 'monyet': // Uu-aa-aa
+                    makeTone('triangle', 520, 740, 560, 0, 0.14);
+                    makeTone('triangle', 680, 880, 620, 0.18, 0.14);
+                    makeTone('triangle', 700, 920, 640, 0.36, 0.16);
+                    break;
+                case 'ayam': // Kukuruyuk / petok-petok ceria
+                    makeTone('triangle', 520, 680, 480, 0, 0.13);
+                    makeTone('triangle', 580, 760, 520, 0.16, 0.13);
+                    makeTone('triangle', 640, 920, 600, 0.32, 0.32);
+                    break;
+                case 'kambing': // Mbek-mbek bergetar
+                    makeTone('sawtooth', 310, 340, 290, 0, 0.14, 0.16);
+                    makeTone('sawtooth', 320, 350, 285, 0.15, 0.14, 0.16);
+                    makeTone('sawtooth', 310, 330, 260, 0.30, 0.22, 0.16);
+                    break;
+                case 'harimau': // Geraman harimau
+                    makeTone('sawtooth', 155, 105, 72, 0, 0.58, 0.22);
+                    break;
+                case 'ikan': // Gelembung air blub-blub
+                    makeTone('sine', 340, 680, 820, 0, 0.12, 0.22);
+                    makeTone('sine', 420, 780, 940, 0.15, 0.12, 0.22);
+                    makeTone('sine', 500, 880, 1080, 0.30, 0.14, 0.22);
+                    break;
+                case 'kupu': // Kepakan sayap lembut berkilau
+                    makeTone('sine', 780, 1040, 1320, 0, 0.18, 0.16);
+                    makeTone('sine', 980, 1280, 1560, 0.18, 0.22, 0.16);
+                    break;
+                case 'jerapah': // Senandung lembut tinggi
+                    makeTone('triangle', 320, 390, 340, 0, 0.45, 0.18);
+                    break;
+                case 'zebra': // Ringkikan zebra ceria
+                    makeTone('sawtooth', 620, 840, 420, 0, 0.25, 0.15);
+                    makeTone('triangle', 480, 360, 280, 0.24, 0.22, 0.16);
+                    break;
+                case 'kura': // Langkah pelan & cicit lembut
+                    makeTone('sine', 440, 520, 460, 0, 0.22, 0.18);
+                    makeTone('sine', 480, 560, 490, 0.28, 0.24, 0.18);
+                    break;
+                case 'lebah': // Dengungan bzzz naik turun
+                    makeTone('sawtooth', 240, 310, 250, 0, 0.55, 0.14);
+                    break;
+                case 'pinguin': // Suara pinguin lucu kwik-kwik
+                    makeTone('triangle', 740, 980, 780, 0, 0.14, 0.2);
+                    makeTone('triangle', 820, 1060, 840, 0.18, 0.16, 0.2);
+                    break;
+                default:
+                    playPopSound();
+            }
+        }
+
+        /* =========================================================================
+           2. SISTEM NARASI BAHASA INDONESIA (id-ID) JELAS & RAMAH ANAK
+           ========================================================================= */
+        let preferredIndoVoice = null;
+        let currentInstructionText = "";
+        let speechSessionId = 0;
+
+        function findBestIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            const isIndoMatch = (v) => {
+                const lang = (v.lang || '').toLowerCase().replace('_', '-');
+                const name = (v.name || '').toLowerCase();
+                return (
+                    lang === 'id-id' ||
+                    lang.startsWith('id-') ||
+                    lang === 'id' ||
+                    name.includes('indonesia') ||
+                    name.includes('gadis') ||
+                    name.includes('ardi') ||
+                    name.includes('damayanti')
+                );
+            };
+
+            const idVoices = voices.filter(isIndoMatch);
+            if (idVoices.length > 0) {
+                const chosen =
+                    idVoices.find(v => v.name.toLowerCase().includes('google bahasa indonesia')) ||
+                    idVoices.find(v => v.name.toLowerCase().includes('microsoft gadis')) ||
+                    idVoices.find(v => v.name.toLowerCase().includes('gadis')) ||
+                    idVoices.find(v => v.name.toLowerCase().includes('damayanti')) ||
+                    idVoices.find(v => v.name.toLowerCase().includes('indonesia')) ||
+                    idVoices[0];
+
+                preferredIndoVoice = chosen;
+                const hint = document.getElementById('voice-status-hint');
+                if (hint) {
+                    hint.innerHTML = `🔊 Pemandu Suara Bahasa Indonesia Aktif (<span class="text-emerald-600 font-bold">${chosen.name}</span>)`;
+                }
+                return chosen;
+            }
+            return null;
+        }
+
+        if ('speechSynthesis' in window) {
+            findBestIndonesianVoice();
+            window.speechSynthesis.onvoiceschanged = findBestIndonesianVoice;
+            let retry = 0;
+            const poll = setInterval(() => {
+                retry++;
+                if (findBestIndonesianVoice() || retry >= 15) clearInterval(poll);
+            }, 300);
+        }
+
+        function cancelSpeech() {
+            speechSessionId++;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            duckBGM(false);
+        }
+
+        function prepareIndonesianPhrases(text) {
+            const clean = text
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const chunks = clean.match(/[^.!?,]+[.!?,]+|[^.!?,]+$/g) || [clean];
+            return chunks.map(c => c.trim()).filter(Boolean);
+        }
+
+        function speakText(text, saveAsInstruction = true) {
+            if (saveAsInstruction) {
+                currentInstructionText = text;
+            }
+            cancelSpeech();
+
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            if (!preferredIndoVoice) findBestIndonesianVoice();
+
+            const phrases = prepareIndonesianPhrases(text);
+            const mySession = speechSessionId;
+            duckBGM(true);
+
+            let idx = 0;
+            function speakNextChunk() {
+                if (mySession !== speechSessionId || idx >= phrases.length) {
+                    if (mySession === speechSessionId) duckBGM(false);
+                    return;
+                }
+
+                const phrase = phrases[idx];
+                const utterance = new SpeechSynthesisUtterance(phrase);
+                utterance.lang = 'id-ID';
+                if (preferredIndoVoice) utterance.voice = preferredIndoVoice;
+                utterance.rate = 0.88;
+                utterance.pitch = phrase.endsWith('?') ? 1.12 : 1.08;
+                utterance.volume = 1.0;
+
+                utterance.onend = () => {
+                    idx++;
+                    if (mySession === speechSessionId) {
+                        setTimeout(speakNextChunk, phrase.endsWith(',') ? 120 : 200);
+                    }
+                };
+                utterance.onerror = () => {
+                    if (mySession === speechSessionId) duckBGM(false);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            speakNextChunk();
+        }
+
+        function repeatInstruction() {
+            playPopSound();
+            if (!voiceEnabled) {
+                toggleVoice();
+                return;
+            }
+            if (currentInstructionText) speakText(currentInstructionText, true);
+        }
+
+        /* =========================================================================
+           3. ILUSTRASI SVG KARTUN LUCU & PENUH WARNA UNTUK 20 HEWAN BERBEDA
+           ========================================================================= */
+        const ANIMAL_SVGS = {
+            kucing: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <polygon points="32,68 42,20 74,48" fill="#FF922B" stroke="#D9480F" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="128,68 118,20 86,48" fill="#FF922B" stroke="#D9480F" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="40,60 46,32 66,50" fill="#FFC9C9"/>
+                    <polygon points="120,60 114,32 94,50" fill="#FFC9C9"/>
+                    <ellipse cx="80" cy="92" rx="54" ry="46" fill="#FFA94D" stroke="#D9480F" stroke-width="5"/>
+                    <path d="M 80 46 L 80 62 M 68 48 L 70 60 M 92 48 L 90 60" stroke="#D9480F" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="60" cy="86" r="7" fill="#212529"/>
+                    <circle cx="100" cy="86" r="7" fill="#212529"/>
+                    <circle cx="62" cy="84" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="102" cy="84" r="2.5" fill="#FFFFFF"/>
+                    <polygon points="73,98 87,98 80,106" fill="#FF6B6B"/>
+                    <path d="M 80 106 Q 70 116 62 110 M 80 106 Q 90 116 98 110" stroke="#212529" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <line x1="20" y1="94" x2="48" y2="98" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="18" y1="106" x2="48" y2="105" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="140" y1="94" x2="112" y2="98" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="142" y1="106" x2="112" y2="105" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`,
+            gajah: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <ellipse cx="32" cy="82" rx="24" ry="34" fill="#91A7FF" stroke="#3B5BDB" stroke-width="5"/>
+                    <ellipse cx="128" cy="82" rx="24" ry="34" fill="#91A7FF" stroke="#3B5BDB" stroke-width="5"/>
+                    <ellipse cx="34" cy="82" rx="14" ry="22" fill="#BAC8FF"/>
+                    <ellipse cx="126" cy="82" rx="14" ry="22" fill="#BAC8FF"/>
+                    <circle cx="80" cy="78" r="44" fill="#748FFC" stroke="#3B5BDB" stroke-width="5"/>
+                    <circle cx="62" cy="72" r="6" fill="#212529"/>
+                    <circle cx="98" cy="72" r="6" fill="#212529"/>
+                    <circle cx="64" cy="70" r="2" fill="#FFFFFF"/>
+                    <circle cx="100" cy="70" r="2" fill="#FFFFFF"/>
+                    <path d="M 54 96 Q 42 104 48 112" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M 106 96 Q 118 104 112 112" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M 70 84 L 70 124 C 70 140 96 140 96 124 C 96 116 86 116 86 122" fill="#748FFC" stroke="#3B5BDB" stroke-width="5" stroke-linecap="round"/>
+                </svg>`,
+            bebek: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <circle cx="80" cy="82" r="50" fill="#FFE066" stroke="#F59F00" stroke-width="5"/>
+                    <path d="M 68 32 Q 80 14 92 32" fill="#FFE066" stroke="#F59F00" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="60" cy="72" r="7" fill="#212529"/>
+                    <circle cx="100" cy="72" r="7" fill="#212529"/>
+                    <circle cx="62" cy="70" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="102" cy="70" r="2.5" fill="#FFFFFF"/>
+                    <ellipse cx="80" cy="96" rx="28" ry="15" fill="#FF922B" stroke="#D9480F" stroke-width="4.5"/>
+                    <path d="M 56 96 Q 80 105 104 96" stroke="#D9480F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="48" cy="86" r="6" fill="#FFA8A8" opacity="0.7"/>
+                    <circle cx="112" cy="86" r="6" fill="#FFA8A8" opacity="0.7"/>
+                </svg>`,
+            anjing: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <ellipse cx="34" cy="86" rx="16" ry="34" transform="rotate(15 34 86)" fill="#A66E38" stroke="#5C3A18" stroke-width="5"/>
+                    <ellipse cx="126" cy="86" rx="16" ry="34" transform="rotate(-15 126 86)" fill="#A66E38" stroke="#5C3A18" stroke-width="5"/>
+                    <circle cx="80" cy="84" r="46" fill="#D99B52" stroke="#5C3A18" stroke-width="5"/>
+                    <ellipse cx="80" cy="100" rx="24" ry="18" fill="#FFF3BF"/>
+                    <circle cx="62" cy="74" r="7" fill="#212529"/>
+                    <circle cx="98" cy="74" r="7" fill="#212529"/>
+                    <circle cx="64" cy="72" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="100" cy="72" r="2.5" fill="#FFFFFF"/>
+                    <ellipse cx="80" cy="92" rx="10" ry="7" fill="#212529"/>
+                    <path d="M 68 104 Q 80 116 92 104" stroke="#212529" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 74 110 L 74 120 C 74 126 86 126 86 120 L 86 110" fill="#FF6B6B" stroke="#C92A2A" stroke-width="3"/>
+                </svg>`,
+            burung: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <ellipse cx="32" cy="92" rx="18" ry="12" transform="rotate(-25 32 92)" fill="#339AF0" stroke="#1864AB" stroke-width="5"/>
+                    <ellipse cx="128" cy="92" rx="18" ry="12" transform="rotate(25 128 92)" fill="#339AF0" stroke="#1864AB" stroke-width="5"/>
+                    <circle cx="80" cy="86" r="46" fill="#4DABF7" stroke="#1864AB" stroke-width="5"/>
+                    <ellipse cx="80" cy="104" rx="28" ry="22" fill="#D0EBFF"/>
+                    <path d="M 72 40 Q 80 22 88 40" fill="#4DABF7" stroke="#1864AB" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="62" cy="76" r="7" fill="#212529"/>
+                    <circle cx="98" cy="76" r="7" fill="#212529"/>
+                    <circle cx="64" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="100" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <polygon points="70,88 90,88 80,104" fill="#FCC419" stroke="#E67700" stroke-width="4" stroke-linejoin="round"/>
+                </svg>`,
+            sapi: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <path d="M 52 44 Q 40 24 58 32" fill="#FFE066" stroke="#E67700" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M 108 44 Q 120 24 102 32" fill="#FFE066" stroke="#E67700" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="30" cy="64" rx="16" ry="10" transform="rotate(-20 30 64)" fill="#FFFFFF" stroke="#343A40" stroke-width="5"/>
+                    <ellipse cx="130" cy="64" rx="16" ry="10" transform="rotate(20 130 64)" fill="#FFFFFF" stroke="#343A40" stroke-width="5"/>
+                    <rect x="38" y="38" width="84" height="94" rx="38" fill="#FFFFFF" stroke="#343A40" stroke-width="5"/>
+                    <ellipse cx="56" cy="54" rx="14" ry="10" fill="#343A40"/>
+                    <circle cx="60" cy="76" r="6" fill="#212529"/>
+                    <circle cx="100" cy="76" r="6" fill="#212529"/>
+                    <ellipse cx="80" cy="106" rx="34" ry="22" fill="#FFC9C9" stroke="#E03131" stroke-width="4.5"/>
+                    <circle cx="68" cy="104" r="4.5" fill="#862E08"/>
+                    <circle cx="92" cy="104" r="4.5" fill="#862E08"/>
+                </svg>`,
+            kodok: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <circle cx="54" cy="48" r="20" fill="#51CF66" stroke="#2B8A3E" stroke-width="5"/>
+                    <circle cx="106" cy="48" r="20" fill="#51CF66" stroke="#2B8A3E" stroke-width="5"/>
+                    <circle cx="54" cy="48" r="11" fill="#FFFFFF"/>
+                    <circle cx="106" cy="48" r="11" fill="#FFFFFF"/>
+                    <circle cx="54" cy="48" r="6" fill="#212529"/>
+                    <circle cx="106" cy="48" r="6" fill="#212529"/>
+                    <ellipse cx="80" cy="96" rx="56" ry="42" fill="#69DB7C" stroke="#2B8A3E" stroke-width="5"/>
+                    <path d="M 48 98 Q 80 124 112 98" stroke="#2B8A3E" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <circle cx="44" cy="88" r="7" fill="#FFA8A8" opacity="0.75"/>
+                    <circle cx="116" cy="88" r="7" fill="#FFA8A8" opacity="0.75"/>
+                </svg>`,
+            singa: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <circle cx="80" cy="82" r="64" fill="#D9480F" stroke="#7F2A08" stroke-width="5"/>
+                    <circle cx="80" cy="84" r="42" fill="#FFD43B" stroke="#E67700" stroke-width="5"/>
+                    <circle cx="64" cy="76" r="6" fill="#212529"/>
+                    <circle cx="96" cy="76" r="6" fill="#212529"/>
+                    <circle cx="66" cy="74" r="2" fill="#FFFFFF"/>
+                    <circle cx="98" cy="74" r="2" fill="#FFFFFF"/>
+                    <polygon points="73,88 87,88 80,96" fill="#7F2A08"/>
+                    <path d="M 80 96 Q 68 108 60 100 M 80 96 Q 92 108 100 100" stroke="#7F2A08" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            kelinci: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <ellipse cx="58" cy="44" rx="14" ry="36" transform="rotate(-10 58 44)" fill="#FFFFFF" stroke="#ADB5BD" stroke-width="5"/>
+                    <ellipse cx="102" cy="44" rx="14" ry="36" transform="rotate(10 102 44)" fill="#FFFFFF" stroke="#ADB5BD" stroke-width="5"/>
+                    <ellipse cx="58" cy="46" rx="7" ry="24" transform="rotate(-10 58 46)" fill="#FFC9C9"/>
+                    <ellipse cx="102" cy="46" rx="7" ry="24" transform="rotate(10 102 46)" fill="#FFC9C9"/>
+                    <circle cx="80" cy="98" r="44" fill="#FFFFFF" stroke="#ADB5BD" stroke-width="5"/>
+                    <circle cx="62" cy="88" r="7" fill="#212529"/>
+                    <circle cx="98" cy="88" r="7" fill="#212529"/>
+                    <circle cx="64" cy="86" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="100" cy="86" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="80" cy="100" r="6" fill="#FF8787"/>
+                    <rect x="73" y="108" width="6" height="10" rx="2" fill="#FFFFFF" stroke="#495057" stroke-width="2.5"/>
+                    <rect x="81" y="108" width="6" height="10" rx="2" fill="#FFFFFF" stroke="#495057" stroke-width="2.5"/>
+                </svg>`,
+            monyet: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <circle cx="30" cy="82" r="18" fill="#A66E38" stroke="#5C3A18" stroke-width="5"/>
+                    <circle cx="130" cy="82" r="18" fill="#A66E38" stroke="#5C3A18" stroke-width="5"/>
+                    <circle cx="30" cy="82" r="10" fill="#FFE8CC"/>
+                    <circle cx="130" cy="82" r="10" fill="#FFE8CC"/>
+                    <circle cx="80" cy="82" r="46" fill="#A66E38" stroke="#5C3A18" stroke-width="5"/>
+                    <ellipse cx="80" cy="94" rx="34" ry="26" fill="#FFE8CC"/>
+                    <circle cx="64" cy="72" r="14" fill="#FFE8CC"/>
+                    <circle cx="96" cy="72" r="14" fill="#FFE8CC"/>
+                    <circle cx="64" cy="72" r="6" fill="#212529"/>
+                    <circle cx="96" cy="72" r="6" fill="#212529"/>
+                    <path d="M 60 98 Q 80 116 100 98" stroke="#5C3A18" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            ayam: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Jengger merah di atas kepala -->
+                    <path d="M 64 42 C 62 24 76 22 80 34 C 84 22 98 24 96 42 Z" fill="#FA5252" stroke="#C92A2A" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Kepala/Badan Ayam Putih Krem -->
+                    <circle cx="80" cy="86" r="46" fill="#FFF9DB" stroke="#F59F00" stroke-width="5"/>
+                    <!-- Mata -->
+                    <circle cx="62" cy="76" r="7" fill="#212529"/>
+                    <circle cx="98" cy="76" r="7" fill="#212529"/>
+                    <circle cx="64" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="100" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <!-- Pial merah di bawah paruh -->
+                    <ellipse cx="80" cy="112" rx="9" ry="12" fill="#FA5252" stroke="#C92A2A" stroke-width="3.5"/>
+                    <!-- Paruh segitiga kuning -->
+                    <polygon points="70,88 90,88 80,104" fill="#FCC419" stroke="#E67700" stroke-width="4" stroke-linejoin="round"/>
+                </svg>`,
+            kambing: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Tanduk melengkung -->
+                    <path d="M 56 44 Q 44 18 66 26" fill="none" stroke="#868E96" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M 104 44 Q 116 18 94 26" fill="none" stroke="#868E96" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Telinga -->
+                    <ellipse cx="32" cy="68" rx="16" ry="9" transform="rotate(-15 32 68)" fill="#E9ECEF" stroke="#495057" stroke-width="4.5"/>
+                    <ellipse cx="128" cy="68" rx="16" ry="9" transform="rotate(15 128 68)" fill="#E9ECEF" stroke="#495057" stroke-width="4.5"/>
+                    <!-- Wajah -->
+                    <rect x="42" y="40" width="76" height="88" rx="36" fill="#F8F9FA" stroke="#495057" stroke-width="5"/>
+                    <!-- Mata -->
+                    <circle cx="62" cy="74" r="6.5" fill="#212529"/>
+                    <circle cx="98" cy="74" r="6.5" fill="#212529"/>
+                    <!-- Hidung & Senyum -->
+                    <ellipse cx="80" cy="96" rx="14" ry="9" fill="#FFC9C9"/>
+                    <path d="M 68 108 Q 80 118 92 108" stroke="#495057" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <!-- Janggut kecil -->
+                    <polygon points="72,126 88,126 80,144" fill="#DEE2E6" stroke="#495057" stroke-width="4" stroke-linejoin="round"/>
+                </svg>`,
+            harimau: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Telinga bulat -->
+                    <circle cx="42" cy="46" r="16" fill="#FF922B" stroke="#D9480F" stroke-width="5"/>
+                    <circle cx="118" cy="46" r="16" fill="#FF922B" stroke="#D9480F" stroke-width="5"/>
+                    <!-- Wajah Oranye -->
+                    <circle cx="80" cy="84" r="48" fill="#FF922B" stroke="#D9480F" stroke-width="5"/>
+                    <!-- Loreng Hitam -->
+                    <path d="M 80 38 L 80 54 M 66 42 L 70 54 M 94 42 L 90 54" stroke="#212529" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M 34 80 L 48 80 M 36 94 L 48 92 M 126 80 L 112 80 M 124 94 L 112 92" stroke="#212529" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Mata -->
+                    <circle cx="62" cy="76" r="7" fill="#212529"/>
+                    <circle cx="98" cy="76" r="7" fill="#212529"/>
+                    <circle cx="64" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="100" cy="74" r="2.5" fill="#FFFFFF"/>
+                    <!-- Moncong Putih -->
+                    <ellipse cx="80" cy="102" rx="22" ry="16" fill="#FFF9DB"/>
+                    <polygon points="73,92 87,92 80,100" fill="#FF6B6B"/>
+                    <path d="M 80 100 Q 68 112 60 104 M 80 100 Q 92 112 100 104" stroke="#212529" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            ikan: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Ekor Ikan -->
+                    <polygon points="116,80 148,50 148,110" fill="#FF922B" stroke="#D9480F" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Sirip Atas & Bawah -->
+                    <polygon points="62,42 86,20 96,44" fill="#FCC419" stroke="#E67700" stroke-width="4.5" stroke-linejoin="round"/>
+                    <polygon points="66,118 88,138 96,116" fill="#FCC419" stroke="#E67700" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Badan Ikan -->
+                    <ellipse cx="74" cy="80" rx="50" ry="38" fill="#3BC9DB" stroke="#0B7285" stroke-width="5"/>
+                    <!-- Sisik / Garis Lengkung -->
+                    <path d="M 68 58 Q 58 80 68 102 M 86 58 Q 76 80 86 102" stroke="#99E9F2" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <!-- Mata -->
+                    <circle cx="46" cy="72" r="8" fill="#FFFFFF"/>
+                    <circle cx="44" cy="72" r="4.5" fill="#212529"/>
+                    <!-- Mulut & Gelembung -->
+                    <path d="M 26 86 Q 36 92 42 86" stroke="#0B7285" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <circle cx="16" cy="64" r="5" fill="#A5D8FF" stroke="#339AF0" stroke-width="2.5"/>
+                    <circle cx="22" cy="48" r="3.5" fill="#A5D8FF" stroke="#339AF0" stroke-width="2"/>
+                </svg>`,
+            kupu: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Antena -->
+                    <path d="M 74 48 Q 62 24 52 28" stroke="#495057" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 86 48 Q 98 24 108 28" stroke="#495057" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <circle cx="52" cy="28" r="4" fill="#FF6B6B"/>
+                    <circle cx="108" cy="28" r="4" fill="#FF6B6B"/>
+                    <!-- Sayap Atas -->
+                    <ellipse cx="46" cy="66" rx="32" ry="26" transform="rotate(-20 46 66)" fill="#F783AC" stroke="#C2255C" stroke-width="5"/>
+                    <ellipse cx="114" cy="66" rx="32" ry="26" transform="rotate(20 114 66)" fill="#F783AC" stroke="#C2255C" stroke-width="5"/>
+                    <!-- Sayap Bawah -->
+                    <ellipse cx="50" cy="108" rx="24" ry="20" transform="rotate(15 50 108)" fill="#FFD43B" stroke="#E67700" stroke-width="5"/>
+                    <ellipse cx="110" cy="108" rx="24" ry="20" transform="rotate(-15 110 108)" fill="#FFD43B" stroke="#E67700" stroke-width="5"/>
+                    <!-- Motif Bulat di Sayap -->
+                    <circle cx="44" cy="64" r="10" fill="#FFF0F6"/>
+                    <circle cx="116" cy="64" r="10" fill="#FFF0F6"/>
+                    <!-- Badan Kupu-kupu -->
+                    <rect x="71" y="44" width="18" height="82" rx="9" fill="#5F3DC4" stroke="#364FC7" stroke-width="4"/>
+                    <circle cx="76" cy="58" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="84" cy="58" r="2.5" fill="#FFFFFF"/>
+                </svg>`,
+            jerapah: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Tanduk kecil (Ossicones) -->
+                    <line x1="64" y1="42" x2="58" y2="20" stroke="#D9480F" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="96" y1="42" x2="102" y2="20" stroke="#D9480F" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="58" cy="20" r="6" fill="#D9480F"/>
+                    <circle cx="102" cy="20" r="6" fill="#D9480F"/>
+                    <!-- Telinga -->
+                    <ellipse cx="36" cy="56" rx="16" ry="8" transform="rotate(-20 36 56)" fill="#FFD43B" stroke="#E67700" stroke-width="4.5"/>
+                    <ellipse cx="124" cy="56" rx="16" ry="8" transform="rotate(20 124 56)" fill="#FFD43B" stroke="#E67700" stroke-width="4.5"/>
+                    <!-- Leher & Kepala Jerapah -->
+                    <rect x="64" y="96" width="32" height="48" rx="10" fill="#FFD43B" stroke="#E67700" stroke-width="5"/>
+                    <ellipse cx="80" cy="74" rx="36" ry="42" fill="#FFD43B" stroke="#E67700" stroke-width="5"/>
+                    <!-- Bintik Cokelat -->
+                    <circle cx="58" cy="54" r="7" fill="#D9480F"/>
+                    <circle cx="102" cy="56" r="6" fill="#D9480F"/>
+                    <circle cx="78" cy="122" r="7" fill="#D9480F"/>
+                    <!-- Mata -->
+                    <circle cx="64" cy="70" r="6" fill="#212529"/>
+                    <circle cx="96" cy="70" r="6" fill="#212529"/>
+                    <!-- Moncong -->
+                    <ellipse cx="80" cy="96" rx="24" ry="16" fill="#FFE8CC" stroke="#E67700" stroke-width="4"/>
+                    <circle cx="72" cy="92" r="3.5" fill="#862E08"/>
+                    <circle cx="88" cy="92" r="3.5" fill="#862E08"/>
+                    <path d="M 70 102 Q 80 110 90 102" stroke="#862E08" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            zebra: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Surai rambut hitam-putih -->
+                    <path d="M 72 34 L 80 16 L 88 34 Z" fill="#212529"/>
+                    <!-- Telinga -->
+                    <ellipse cx="48" cy="42" rx="10" ry="20" transform="rotate(-18 48 42)" fill="#FFFFFF" stroke="#212529" stroke-width="5"/>
+                    <ellipse cx="112" cy="42" rx="10" ry="20" transform="rotate(18 112 42)" fill="#FFFFFF" stroke="#212529" stroke-width="5"/>
+                    <!-- Kepala Zebra -->
+                    <rect x="44" y="42" width="72" height="88" rx="34" fill="#FFFFFF" stroke="#212529" stroke-width="5"/>
+                    <!-- Garis Belang Hitam -->
+                    <path d="M 46 66 L 64 70 M 46 82 L 62 84 M 114 66 L 96 70 M 114 82 L 98 84 M 80 42 L 80 58" stroke="#212529" stroke-width="6" stroke-linecap="round"/>
+                    <!-- Mata -->
+                    <circle cx="64" cy="76" r="6" fill="#212529"/>
+                    <circle cx="96" cy="76" r="6" fill="#212529"/>
+                    <!-- Moncong Abu-abu -->
+                    <ellipse cx="80" cy="106" rx="26" ry="18" fill="#868E96" stroke="#212529" stroke-width="4.5"/>
+                    <circle cx="71" cy="102" r="4" fill="#212529"/>
+                    <circle cx="89" cy="102" r="4" fill="#212529"/>
+                    <path d="M 70 112 Q 80 120 90 112" stroke="#212529" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            kura: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Kaki & Ekor -->
+                    <ellipse cx="46" cy="116" rx="14" ry="10" fill="#69DB7C" stroke="#2B8A3E" stroke-width="4.5"/>
+                    <ellipse cx="114" cy="116" rx="14" ry="10" fill="#69DB7C" stroke="#2B8A3E" stroke-width="4.5"/>
+                    <!-- Kepala Kura-kura di Kanan -->
+                    <circle cx="132" cy="94" r="18" fill="#69DB7C" stroke="#2B8A3E" stroke-width="4.5"/>
+                    <circle cx="136" cy="90" r="4" fill="#212529"/>
+                    <path d="M 128 100 Q 136 105 142 99" stroke="#2B8A3E" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Tempurung / Cangkang -->
+                    <path d="M 24 108 C 24 54 124 54 124 108 Z" fill="#40C057" stroke="#2B8A3E" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Pola Segi Enam pada Cangkang -->
+                    <polygon points="74,66 92,76 92,94 74,104 56,94 56,76" fill="#94D82D" stroke="#2B8A3E" stroke-width="4"/>
+                    <!-- Alas Cangkang Kuning -->
+                    <rect x="20" y="104" width="108" height="12" rx="6" fill="#FFE066" stroke="#E67700" stroke-width="4"/>
+                </svg>`,
+            lebah: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Sayap Putih Transparan -->
+                    <ellipse cx="52" cy="54" rx="24" ry="18" transform="rotate(-25 52 54)" fill="#E7F5FF" stroke="#339AF0" stroke-width="4.5"/>
+                    <ellipse cx="108" cy="54" rx="24" ry="18" transform="rotate(25 108 54)" fill="#E7F5FF" stroke="#339AF0" stroke-width="4.5"/>
+                    <!-- Antena -->
+                    <path d="M 68 46 Q 58 24 48 28" stroke="#212529" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 92 46 Q 102 24 112 28" stroke="#212529" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <!-- Badan Lebah Kuning -->
+                    <ellipse cx="80" cy="88" rx="46" ry="42" fill="#FFD43B" stroke="#212529" stroke-width="5"/>
+                    <!-- Belang Hitam -->
+                    <path d="M 38 78 Q 80 86 122 78 M 36 96 Q 80 104 124 96 M 48 114 Q 80 120 112 114" stroke="#212529" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <!-- Wajah Lebah -->
+                    <circle cx="64" cy="64" r="6.5" fill="#212529"/>
+                    <circle cx="96" cy="64" r="6.5" fill="#212529"/>
+                    <circle cx="66" cy="62" r="2" fill="#FFFFFF"/>
+                    <circle cx="98" cy="62" r="2" fill="#FFFFFF"/>
+                    <path d="M 72 72 Q 80 80 88 72" stroke="#212529" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            pinguin: `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Kaki Oranye -->
+                    <ellipse cx="58" cy="136" rx="16" ry="8" fill="#FF922B" stroke="#D9480F" stroke-width="4"/>
+                    <ellipse cx="102" cy="136" rx="16" ry="8" fill="#FF922B" stroke="#D9480F" stroke-width="4"/>
+                    <!-- Sayap Pinguin -->
+                    <ellipse cx="32" cy="92" rx="12" ry="28" transform="rotate(18 32 92)" fill="#343A40" stroke="#212529" stroke-width="4.5"/>
+                    <ellipse cx="128" cy="92" rx="12" ry="28" transform="rotate(-18 128 92)" fill="#343A40" stroke="#212529" stroke-width="4.5"/>
+                    <!-- Badan Hitam -->
+                    <ellipse cx="80" cy="84" rx="44" ry="52" fill="#343A40" stroke="#212529" stroke-width="5"/>
+                    <!-- Perut & Wajah Putih -->
+                    <ellipse cx="80" cy="96" rx="30" ry="36" fill="#FFFFFF"/>
+                    <circle cx="66" cy="64" r="14" fill="#FFFFFF"/>
+                    <circle cx="94" cy="64" r="14" fill="#FFFFFF"/>
+                    <!-- Mata -->
+                    <circle cx="66" cy="64" r="6" fill="#212529"/>
+                    <circle cx="94" cy="64" r="6" fill="#212529"/>
+                    <circle cx="68" cy="62" r="2" fill="#FFFFFF"/>
+                    <circle cx="96" cy="62" r="2" fill="#FFFFFF"/>
+                    <!-- Paruh Oranye -->
+                    <polygon points="70,74 90,74 80,88" fill="#FF922B" stroke="#D9480F" stroke-width="4" stroke-linejoin="round"/>
+                </svg>`
+        };
+
+        /* =========================================================================
+           4. DATA MATERI ENSIKLOPEDIA MINI 20 HEWAN (MENU "BELAJAR HEWAN")
+           ========================================================================= */
+        const ANIMALS_ENCYCLOPEDIA = [
+            {
+                id: 'kucing', name: 'KUCING', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Meong! Meong!',
+                fact: 'Kucing suka makan ikan, berbulu lembut, dan berbunyi meong!',
+                narration: 'Ini adalah Kucing! Kucing adalah hewan peliharaan yang lucu, suka makan ikan, dan berbunyi meong, meong!'
+            },
+            {
+                id: 'anjing', name: 'ANJING', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Guk! Guk! Guk!',
+                fact: 'Anjing adalah sahabat manusia yang setia dan berbunyi guk, guk!',
+                narration: 'Ini adalah Anjing! Anjing suka bermain bola, setia menjaga rumah, dan berbunyi guk, guk, guk!'
+            },
+            {
+                id: 'bebek', name: 'BEBEK', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Kwek! Kwek! Kwek!',
+                fact: 'Bebek punya paruh lebar, pandai berenang di kolam, dan berbunyi kwek!',
+                narration: 'Ini adalah Bebek! Bebek punya paruh lebar, pandai berenang di air, dan berbunyi kwek, kwek, kwek!'
+            },
+            {
+                id: 'sapi', name: 'SAPI', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Moooo! Moooo!',
+                fact: 'Sapi makan rumput hijau dan menghasilkan susu segar yang sehat!',
+                narration: 'Ini adalah Sapi! Sapi makan rumput segar, menghasilkan susu yang sehat, dan berbunyi moooo!'
+            },
+            {
+                id: 'ayam', name: 'AYAM', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Kukuruyuk! Petok!',
+                fact: 'Ayam berjengger merah, bertelur, dan berkokok di pagi hari!',
+                narration: 'Ini adalah Ayam! Ayam punya jengger merah di kepalanya dan berkokok kukuruyuk di pagi hari!'
+            },
+            {
+                id: 'kambing', name: 'KAMBING', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Mbek! Mbek!',
+                fact: 'Kambing punya sepasang tanduk kecil, suka makan rumput, dan berbunyi mbek!',
+                narration: 'Ini adalah Kambing! Kambing punya sepasang tanduk kecil, suka makan rumput, dan berbunyi mbek, mbek!'
+            },
+            {
+                id: 'kelinci', name: 'KELINCI', category: 'ternak', categoryLabel: '🏡 Peliharaan & Ternak',
+                soundText: 'Cit! Cit! Lompat!',
+                fact: 'Kelinci bertelinga panjang, suka melompat lincah, dan gemar makan wortel!',
+                narration: 'Ini adalah Kelinci! Kelinci punya telinga panjang yang lucu dan suka makan wortel segar!'
+            },
+            {
+                id: 'gajah', name: 'GAJAH', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Ngik! Nguuk!',
+                fact: 'Gajah bertubuh besar, bertelinga lebar, dan punya belalai panjang!',
+                narration: 'Ini adalah Gajah! Gajah bertubuh besar, punya telinga lebar, dan belalai panjang untuk mengambil makanan!'
+            },
+            {
+                id: 'singa', name: 'SINGA', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Auuuummm!',
+                fact: 'Singa adalah raja hutan dengan surai lebat dan suara auman yang gagah!',
+                narration: 'Ini adalah Singa! Singa dikenal sebagai raja hutan yang gagah dan mengaum keras auuuummm!'
+            },
+            {
+                id: 'harimau', name: 'HARIMAU', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Grrrr! Auuumm!',
+                fact: 'Harimau adalah kucing besar dengan bulu oranye bergaris loreng hitam!',
+                narration: 'Ini adalah Harimau! Harimau adalah kucing besar yang berlari cepat dan punya bulu loreng hitam!'
+            },
+            {
+                id: 'monyet', name: 'MONYET', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Uu! Aa! Aa!',
+                fact: 'Monyet pandai memanjat pohon tinggi dan sangat suka makan buah pisang!',
+                narration: 'Ini adalah Monyet! Monyet lincah memanjat dahan pohon dan sangat suka makan buah pisang!'
+            },
+            {
+                id: 'jerapah', name: 'JERAPAH', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Hmm! Daun Segar!',
+                fact: 'Jerapah memiliki leher sangat panjang untuk memetik daun di puncak pohon!',
+                narration: 'Ini adalah Jerapah! Jerapah adalah hewan paling tinggi yang berleher panjang dan berbulu bintik cokelat!'
+            },
+            {
+                id: 'zebra', name: 'ZEBRA', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Hihihi! Ringkik!',
+                fact: 'Zebra mirip kuda yang tubuhnya dihiasi garis belang hitam dan putih!',
+                narration: 'Ini adalah Zebra! Zebra mirip kuda dan tubuhnya dihiasi garis belang hitam dan putih yang unik!'
+            },
+            {
+                id: 'pinguin', name: 'PINGUIN', category: 'liar', categoryLabel: '🦁 Liar & Hutan',
+                soundText: 'Kwik! Kwik!',
+                fact: 'Pinguin berbulu hitam putih, tinggal di daerah salju dingin, dan jago berenang!',
+                narration: 'Ini adalah Pinguin! Pinguin tinggal di tempat bersalju yang dingin dan sangat pandai berenang!'
+            },
+            {
+                id: 'kodok', name: 'KODOK', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Krok! Krok! Krok!',
+                fact: 'Kodok berkulit hijau, hidup di dekat kolam air, dan pandai melompat jauh!',
+                narration: 'Ini adalah Kodok! Kodok suka melompat di dekat kolam air dan berbunyi krok, krok, krok!'
+            },
+            {
+                id: 'ikan', name: 'IKAN', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Blub! Blub! Blub!',
+                fact: 'Ikan hidup di dalam air dan berenang lincah menggunakan sirip serta ekornya!',
+                narration: 'Ini adalah Ikan! Ikan hidup di dalam air dan berenang dengan sirip serta ekornya!'
+            },
+            {
+                id: 'kura', name: 'KURA-KURA', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Langkah Pelan!',
+                fact: 'Kura-kura berjalan pelan dan membawa tempurung keras di punggungnya!',
+                narration: 'Ini adalah Kura-Kura! Kura-kura berjalan pelan dan punya tempurung keras untuk melindungi tubuhnya!'
+            },
+            {
+                id: 'burung', name: 'BURUNG', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Cuit! Cuit! Cuit!',
+                fact: 'Burung punya sepasang sayap untuk terbang tinggi di langit dan berkicau merdu!',
+                narration: 'Ini adalah Burung! Burung punya sayap untuk terbang tinggi di langit dan berkicau cuit, cuit!'
+            },
+            {
+                id: 'kupu', name: 'KUPU-KUPU', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Kepak Sayap Indah!',
+                fact: 'Kupu-kupu bersayap warna-warni indah dan suka hinggap di atas bunga!',
+                narration: 'Ini adalah Kupu-Kupu! Kupu-kupu punya sayap warna-warni yang indah dan suka terbang di taman bunga!'
+            },
+            {
+                id: 'lebah', name: 'LEBAH', category: 'air_serangga', categoryLabel: '🌊 Air & Serangga',
+                soundText: 'Bzzzz! Bzzzz!',
+                fact: 'Lebah bertubuh belang kuning hitam, berbunyi bzzzz, dan menghasilkan madu manis!',
+                narration: 'Ini adalah Lebah! Lebah berbunyi bzzzz dan rajin mengumpulkan nektar bunga untuk membuat madu!'
+            }
+        ];
+
+        /* =========================================================================
+           5. DATA 20 LEVEL DENGAN 4 ZONA TINGKATAN SOAL BERBEDA
+           ========================================================================= */
+        const ZONES_CONFIG = [
+            {
+                zone: 1,
+                title: 'Tingkat 1 (Level 1–5) • Zona Pemula',
+                subtitle: 'Tebak Nama Dasar: Gambar besar & 2 pilihan tombol jawaban (A, B)',
+                badgeClass: 'bg-emerald-500 text-white',
+                borderClass: 'border-emerald-400'
+            },
+            {
+                zone: 2,
+                title: 'Tingkat 2 (Level 6–10) • Zona Penjelajah',
+                subtitle: 'Tebak Nama & Bunyi: Ilustrasi hewan & 3 pilihan jawaban (A, B, C)',
+                badgeClass: 'bg-sky-500 text-white',
+                borderClass: 'border-sky-400'
+            },
+            {
+                zone: 3,
+                title: 'Tingkat 3 (Level 11–15) • Zona Cerdas',
+                subtitle: 'Tebak Ciri & Habitat: Dengarkan petunjuk ciri hewan lalu pilih gambar yang tepat!',
+                badgeClass: 'bg-amber-500 text-amber-950',
+                borderClass: 'border-amber-400'
+            },
+            {
+                zone: 4,
+                title: 'Tingkat 4 (Level 16–20) • Zona Juara',
+                subtitle: 'Tebak Bayangan (Siluet) & Suara: Tebak hewan di balik bayangan dengan 4 pilihan!',
+                badgeClass: 'bg-rose-500 text-white',
+                borderClass: 'border-rose-400'
+            }
+        ];
+
+        const LEVELS_DATA = [
+            // --- ZONA 1: PEMULA (LEVEL 1 - 5) -> 2 Pilihan Tombol Besar ---
+            {
+                level: 1, zone: 1, mode: 'basic', animalId: 'kucing',
+                prompt: 'Hewan apakah gambar di bawah ini?',
+                voicePrompt: 'Level satu! Hewan apakah gambar di layar ini? Suaranya berbunyi meong, meong!',
+                choices: ['KUCING', 'GAJAH']
+            },
+            {
+                level: 2, zone: 1, mode: 'basic', animalId: 'anjing',
+                prompt: 'Hewan apakah gambar di bawah ini?',
+                voicePrompt: 'Level dua! Hewan apakah yang berbunyi guk, guk, guk ini?',
+                choices: ['BEBEK', 'ANJING']
+            },
+            {
+                level: 3, zone: 1, mode: 'basic', animalId: 'bebek',
+                prompt: 'Hewan apakah gambar di bawah ini?',
+                voicePrompt: 'Level tiga! Hewan apakah yang suka berenang dan berbunyi kwek, kwek ini?',
+                choices: ['BEBEK', 'SAPI']
+            },
+            {
+                level: 4, zone: 1, mode: 'basic', animalId: 'sapi',
+                prompt: 'Hewan apakah gambar di bawah ini?',
+                voicePrompt: 'Level empat! Hewan apakah yang menghasilkan susu segar dan berbunyi moooo?',
+                choices: ['AYAM', 'SAPI']
+            },
+            {
+                level: 5, zone: 1, mode: 'basic', animalId: 'ayam',
+                prompt: 'Hewan apakah gambar di bawah ini?',
+                voicePrompt: 'Level lima! Hewan berjengger merah yang berkokok kukuruyuk di pagi hari ini apa namanya?',
+                choices: ['AYAM', 'KUCING']
+            },
+
+            // --- ZONA 2: PENJELAJAH (LEVEL 6 - 10) -> 3 Pilihan Tombol Besar ---
+            {
+                level: 6, zone: 2, mode: 'explorer', animalId: 'gajah',
+                prompt: 'Tebak nama hewan bertelinga lebar ini!',
+                voicePrompt: 'Level enam! Zona Penjelajah. Hewan apakah yang punya belalai panjang dan telinga lebar ini?',
+                choices: ['SINGA', 'GAJAH', 'KELINCI']
+            },
+            {
+                level: 7, zone: 2, mode: 'explorer', animalId: 'singa',
+                prompt: 'Siapakah raja hutan yang mengaum ini?',
+                voicePrompt: 'Level tujuh! Siapakah raja hutan yang mengaum keras auuuummm ini?',
+                choices: ['SINGA', 'KODOK', 'MONYET']
+            },
+            {
+                level: 8, zone: 2, mode: 'explorer', animalId: 'kodok',
+                prompt: 'Hewan hijau yang suka melompat ini namanya...',
+                voicePrompt: 'Level delapan! Hewan hijau yang suka melompat di dekat kolam dan berbunyi krok, krok ini apa namanya?',
+                choices: ['GAJAH', 'KELINCI', 'KODOK']
+            },
+            {
+                level: 9, zone: 2, mode: 'explorer', animalId: 'kelinci',
+                prompt: 'Hewan bertelinga panjang penyuka wortel ini adalah...',
+                voicePrompt: 'Level sembilan! Hewan lucu bertelinga panjang yang suka makan wortel ini namanya apa?',
+                choices: ['MONYET', 'KELINCI', 'SINGA']
+            },
+            {
+                level: 10, zone: 2, mode: 'explorer', animalId: 'monyet',
+                prompt: 'Hewan yang pandai memanjat pohon ini namanya...',
+                voicePrompt: 'Level sepuluh! Hewan yang lincah memanjat pohon dan suka makan pisang ini apa namanya?',
+                choices: ['KODOK', 'GAJAH', 'MONYET']
+            },
+
+            // --- ZONA 3: CERDAS (LEVEL 11 - 15) -> Tebak Ciri & Habitat (3 Pilihan Bergambar) ---
+            {
+                level: 11, zone: 3, mode: 'riddle', animalId: 'jerapah',
+                prompt: '“Aku punya leher sangat panjang dan suka makan daun di pohon tinggi. Siapakah aku?”',
+                voicePrompt: 'Level sebelas! Zona Cerdas. Dengarkan petunjuknya! Aku punya leher sangat panjang dan suka makan daun di pohon tinggi. Siapakah aku?',
+                choices: ['jerapah', 'zebra', 'pinguin']
+            },
+            {
+                level: 12, zone: 3, mode: 'riddle', animalId: 'zebra',
+                prompt: '“Aku mirip kuda dan seluruh tubuhku bergaris belang hitam dan putih. Siapakah aku?”',
+                voicePrompt: 'Level dua belas! Dengarkan petunjuknya! Aku mirip kuda dan seluruh tubuhku bergaris belang hitam dan putih. Siapakah aku?',
+                choices: ['harimau', 'zebra', 'kura']
+            },
+            {
+                level: 13, zone: 3, mode: 'riddle', animalId: 'harimau',
+                prompt: '“Aku adalah kucing besar berbulu oranye dengan garis loreng hitam. Siapakah aku?”',
+                voicePrompt: 'Level tiga belas! Dengarkan petunjuknya! Aku adalah kucing besar berbulu oranye dengan garis loreng hitam. Siapakah aku?',
+                choices: ['pinguin', 'jerapah', 'harimau']
+            },
+            {
+                level: 14, zone: 3, mode: 'riddle', animalId: 'kura',
+                prompt: '“Aku berjalan pelan dan selalu membawa rumah tempurung keras di punggungku. Siapakah aku?”',
+                voicePrompt: 'Level empat belas! Dengarkan petunjuknya! Aku berjalan pelan dan selalu membawa rumah tempurung keras di punggungku. Siapakah aku?',
+                choices: ['kura', 'zebra', 'harimau']
+            },
+            {
+                level: 15, zone: 3, mode: 'riddle', animalId: 'pinguin',
+                prompt: '“Aku burung berbulu hitam putih yang tinggal di tempat salju dingin. Siapakah aku?”',
+                voicePrompt: 'Level lima belas! Dengarkan petunjuknya! Aku burung berbulu hitam putih yang tinggal di tempat salju dingin. Siapakah aku?',
+                choices: ['jerapah', 'kura', 'pinguin']
+            },
+
+            // --- ZONA 4: JUARA (LEVEL 16 - 20) -> Tebak Bayangan / Siluet & Suara (4 Pilihan) ---
+            {
+                level: 16, zone: 4, mode: 'silhouette', animalId: 'ikan',
+                prompt: 'Hewan apakah di balik bayangan hitam ini?',
+                voicePrompt: 'Level enam belas! Zona Juara. Perhatikan bentuk bayangan hitam dan dengarkan bunyinya. Hewan apakah ini?',
+                choices: ['IKAN', 'BURUNG', 'LEBAH', 'KUPU-KUPU']
+            },
+            {
+                level: 17, zone: 4, mode: 'silhouette', animalId: 'kupu',
+                prompt: 'Hewan bersayap indah apakah di balik bayangan ini?',
+                voicePrompt: 'Level tujuh belas! Hewan bersayap indah apakah yang bersembunyi di balik bayangan hitam ini?',
+                choices: ['LEBAH', 'KUPU-KUPU', 'IKAN', 'KURA-KURA']
+            },
+            {
+                level: 18, zone: 4, mode: 'silhouette', animalId: 'lebah',
+                prompt: 'Hewan penghasil madu apakah di balik bayangan ini?',
+                voicePrompt: 'Level delapan belas! Dengarkan bunyinya bzzzz! Hewan penghasil madu apakah di balik bayangan ini?',
+                choices: ['BURUNG', 'KUPU-KUPU', 'LEBAH', 'KAMBING']
+            },
+            {
+                level: 19, zone: 4, mode: 'silhouette', animalId: 'burung',
+                prompt: 'Hewan apakah yang sedang bersembunyi di bayangan ini?',
+                voicePrompt: 'Level sembilan belas! Dengarkan kicauannya cuit, cuit! Hewan apakah di balik bayangan ini?',
+                choices: ['IKAN', 'AYAM', 'LEBAH', 'BURUNG']
+            },
+            {
+                level: 20, zone: 4, mode: 'silhouette', animalId: 'gajah',
+                prompt: 'Tantangan Terakhir! Hewan besar apakah di balik bayangan ini?',
+                voicePrompt: 'Level dua puluh, tantangan terakhir! Perhatikan telinga lebar dan belalainya. Hewan besar apakah di balik bayangan ini?',
+                choices: ['GAJAH', 'JERAPAH', 'SINGA', 'ZEBRA']
+            }
+        ];
+
+        /* =========================================================================
+           6. STATE PROGRES 20 LEVEL & PENYIMPANAN LOKAL
+           ========================================================================= */
+        let currentLevelNum = 1;
+        let unlockedMaxLevel = 1;
+        let completedLevels = {}; // { 1: true, 2: true, ... }
+        let hasAnsweredCurrent = false;
+        let currentMaterialFilter = 'all';
+        let activeModalAnimal = null;
+
+        // Muat progres tersimpan dari localStorage
+        try {
+            const saved = JSON.parse(localStorage.getItem('dunia_hewanku_progress_v1'));
+            if (saved) {
+                unlockedMaxLevel = saved.unlockedMaxLevel || 1;
+                completedLevels = saved.completedLevels || {};
+            }
+        } catch (e) {}
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('dunia_hewanku_progress_v1', JSON.stringify({
+                    unlockedMaxLevel,
+                    completedLevels
+                }));
+            } catch (e) {}
+        }
+
+        function getStarsCount() {
+            return Object.keys(completedLevels).filter(k => completedLevels[k]).length;
+        }
+
+        function getTotalScore() {
+            return getStarsCount() * 10;
+        }
+
+        function getAnimalInfo(animalId) {
+            return ANIMALS_ENCYCLOPEDIA.find(a => a.id === animalId) || ANIMALS_ENCYCLOPEDIA[0];
+        }
+
+        // Render pratinjau 4 ikon hewan di layar awal saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('home-preview-1').innerHTML = ANIMAL_SVGS.kucing;
+            document.getElementById('home-preview-2').innerHTML = ANIMAL_SVGS.gajah;
+            document.getElementById('home-preview-3').innerHTML = ANIMAL_SVGS.singa;
+            document.getElementById('home-preview-4').innerHTML = ANIMAL_SVGS.pinguin;
+        });
+
+        /* =========================================================================
+           7. NAVIGASI LAYAR UTAMA, MATERI, PETA 20 LEVEL, & GAMEPLAY
+           ========================================================================= */
+        function showScreen(screenId) {
+            ['home-screen', 'material-screen', 'level-map-screen', 'game-screen', 'victory-screen'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            target.classList.add('flex');
+
+            const btnHome = document.getElementById('btn-home');
+            const btnMapNav = document.getElementById('btn-map-nav');
+            const hud = document.getElementById('gameplay-hud');
+            const btnRepeat = document.getElementById('btn-repeat-voice');
+
+            const toggleFlex = (el, show) => {
+                if (show) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            };
+
+            if (screenId === 'home-screen') {
+                toggleFlex(btnHome, false);
+                toggleFlex(btnMapNav, false);
+                toggleFlex(hud, false);
+                toggleFlex(btnRepeat, false);
+            } else if (screenId === 'material-screen') {
+                toggleFlex(btnHome, true);
+                toggleFlex(btnMapNav, true);
+                toggleFlex(hud, false);
+                toggleFlex(btnRepeat, false);
+            } else if (screenId === 'level-map-screen') {
+                toggleFlex(btnHome, true);
+                toggleFlex(btnMapNav, false);
+                toggleFlex(hud, false);
+                toggleFlex(btnRepeat, false);
+            } else if (screenId === 'game-screen') {
+                toggleFlex(btnHome, true);
+                toggleFlex(btnMapNav, true);
+                toggleFlex(hud, true);
+                toggleFlex(btnRepeat, true);
+            } else {
+                toggleFlex(btnHome, true);
+                toggleFlex(btnMapNav, true);
+                toggleFlex(hud, false);
+                toggleFlex(btnRepeat, false);
+            }
+        }
+
+        function goHome() {
+            playPopSound();
+            stopConfetti();
+            cancelSpeech();
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('material-detail-modal').classList.add('hidden');
+            showScreen('home-screen');
+        }
+
+        /* =========================================================================
+           8. MENU MATERI INTERAKTIF ("BELAJAR HEWAN")
+           ========================================================================= */
+        function openMaterialMenu() {
+            playPopSound();
+            if (bgmEnabled && !bgmPlaying) startBGM();
+            stopConfetti();
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('material-detail-modal').classList.add('hidden');
+
+            showScreen('material-screen');
+            filterMaterials('all');
+            speakText('Selamat datang di menu Belajar Hewan! Sentuh kartu hewan mana saja untuk mengenal nama dan suaranya!');
+        }
+
+        function filterMaterials(category) {
+            currentMaterialFilter = category;
+            document.querySelectorAll('.mat-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === category) {
+                    btn.className = 'mat-filter-btn bg-amber-400 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-amber-500 cursor-pointer shadow-xs';
+                } else {
+                    btn.className = 'mat-filter-btn bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-slate-200 cursor-pointer hover:bg-slate-200';
+                }
+            });
+            renderMaterialGrid();
+        }
+
+        function renderMaterialGrid() {
+            const grid = document.getElementById('material-grid');
+            grid.innerHTML = '';
+
+            const filtered = currentMaterialFilter === 'all'
+                ? ANIMALS_ENCYCLOPEDIA
+                : ANIMALS_ENCYCLOPEDIA.filter(a => a.category === currentMaterialFilter);
+
+            filtered.forEach(animal => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border-4 border-amber-300 hover:border-amber-500 rounded-3xl p-3 flex flex-col items-center justify-between text-center shadow-md cursor-pointer transition-transform hover:-translate-y-1 active:scale-95';
+
+                card.innerHTML = `
+                    <span class="text-[10px] sm:text-xs font-bold bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full mb-1">
+                        ${animal.categoryLabel}
+                    </span>
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 my-1 flex items-center justify-center">
+                        ${ANIMAL_SVGS[animal.id]}
+                    </div>
+                    <h3 class="text-base sm:text-xl font-bold text-slate-800 tracking-wide">
+                        ${animal.name}
+                    </h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-2 my-1">
+                        ${animal.fact}
+                    </p>
+                    <div class="mt-1 w-full bg-amber-100 text-amber-900 font-bold text-xs py-1 px-2 rounded-xl flex items-center justify-center gap-1">
+                        <span>🔊</span>
+                        <span>Sentuh &amp; Dengar</span>
+                    </div>
+                `;
+
+                card.onclick = () => openMaterialDetailModal(animal);
+                grid.appendChild(card);
+            });
+        }
+
+        function openMaterialDetailModal(animal) {
+            activeModalAnimal = animal;
+            document.getElementById('mat-modal-badge').textContent = animal.categoryLabel;
+            document.getElementById('mat-modal-svg').innerHTML = ANIMAL_SVGS[animal.id];
+            document.getElementById('mat-modal-title').textContent = animal.name;
+            document.getElementById('mat-modal-sound').textContent = `Bunyi: "${animal.soundText}"`;
+            document.getElementById('mat-modal-fact').textContent = animal.fact;
+
+            document.getElementById('btn-mat-sound').onclick = () => playAnimalSynthEffect(animal.id);
+            document.getElementById('btn-mat-repeat').onclick = () => speakText(animal.narration, false);
+
+            document.getElementById('material-detail-modal').classList.remove('hidden');
+
+            // Putar bunyi khas hewan lalu bacakan narasi edukatif
+            playAnimalSynthEffect(animal.id);
+            setTimeout(() => {
+                speakText(animal.narration, false);
+            }, 600);
+        }
+
+        function closeMaterialModal() {
+            playPopSound();
+            cancelSpeech();
+            document.getElementById('material-detail-modal').classList.add('hidden');
+        }
+
+        /* =========================================================================
+           9. MENU PETA 20 LEVEL DENGAN 4 ZONA TINGKATAN SOAL
+           ========================================================================= */
+        function openLevelMap() {
+            playPopSound();
+            if (bgmEnabled && !bgmPlaying) startBGM();
+            stopConfetti();
+            cancelSpeech();
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('material-detail-modal').classList.add('hidden');
+
+            showScreen('level-map-screen');
+            renderLevelZonesMap();
+            speakText('Pilih level petualangan yang ingin kamu mainkan!');
+        }
+
+        function openLevelMapFromModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            openLevelMap();
+        }
+
+        function unlockAllLevels() {
+            playSuccessSound();
+            unlockedMaxLevel = 20;
+            saveProgress();
+            renderLevelZonesMap();
+            speakText('Semua dua puluh level sudah terbuka! Ayo pilih level mana saja yang ingin dimainkan!');
+        }
+
+        function renderLevelZonesMap() {
+            document.getElementById('map-stars-summary').textContent = `${getStarsCount()} / 20 ⭐`;
+            document.getElementById('map-score-summary').textContent = `${getTotalScore()}`;
+
+            const container = document.getElementById('level-zones-container');
+            container.innerHTML = '';
+
+            ZONES_CONFIG.forEach(zoneInfo => {
+                const zoneLevels = LEVELS_DATA.filter(l => l.zone === zoneInfo.zone);
+
+                const zoneCard = document.createElement('div');
+                zoneCard.className = `bg-white/95 border-4 ${zoneInfo.borderClass} rounded-3xl p-3 sm:p-4 shadow-md`;
+
+                let nodesHtml = `<div class="grid grid-cols-5 gap-2 sm:gap-3 mt-2.5">`;
+                zoneLevels.forEach(lvl => {
+                    const isUnlocked = lvl.level <= unlockedMaxLevel;
+                    const isDone = !!completedLevels[lvl.level];
+                    const animal = getAnimalInfo(lvl.animalId);
+
+                    let nodeStyle = 'bg-slate-100 border-slate-300 text-slate-400 opacity-75 cursor-not-allowed';
+                    let statusBadge = '🔒';
+
+                    if (isDone) {
+                        nodeStyle = 'bg-gradient-to-b from-amber-200 to-amber-400 border-amber-500 text-amber-950 cursor-pointer btn-bouncy';
+                        statusBadge = '⭐';
+                    } else if (isUnlocked) {
+                        nodeStyle = 'bg-gradient-to-b from-sky-300 to-sky-500 border-sky-600 text-white cursor-pointer btn-bouncy';
+                        statusBadge = '▶️';
+                    }
+
+                    // Untuk Zona 4 yang belum selesai, tampilkan ikon bayangan misterius
+                    const iconClass = (lvl.zone === 4 && !isDone) ? 'animal-silhouette' : '';
+
+                    nodesHtml += `
+                        <button onclick="selectLevel(${lvl.level})" ${!isUnlocked ? 'disabled' : ''} class="border-3 rounded-2xl p-1.5 sm:p-2 flex flex-col items-center justify-between text-center ${nodeStyle}">
+                            <div class="w-full flex items-center justify-between text-[10px] sm:text-xs font-bold px-0.5">
+                                <span>Lv.${lvl.level}</span>
+                                <span>${statusBadge}</span>
+                            </div>
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 my-0.5 flex items-center justify-center ${iconClass}">
+                                ${ANIMAL_SVGS[lvl.animalId]}
+                            </div>
+                            <span class="text-[10px] sm:text-xs font-bold leading-tight line-clamp-1">
+                                ${isDone ? animal.name : (lvl.zone === 4 ? 'Misteri?' : 'Tebak!')}
+                            </span>
+                        </button>
+                    `;
+                });
+                nodesHtml += `</div>`;
+
+                zoneCard.innerHTML = `
+                    <div>
+                        <span class="inline-block ${zoneInfo.badgeClass} font-bold px-3 py-0.5 rounded-full text-xs sm:text-sm">
+                            ${zoneInfo.title}
+                        </span>
+                        <p class="text-slate-600 text-xs sm:text-sm font-medium mt-0.5">${zoneInfo.subtitle}</p>
+                    </div>
+                    ${nodesHtml}
+                `;
+
+                container.appendChild(zoneCard);
+            });
+        }
+
+        function selectLevel(levelNum) {
+            if (levelNum > unlockedMaxLevel) {
+                playGentleBounceSound();
+                speakText('Selesaikan level sebelumnya dulu ya, atau tekan tombol Buka Semua Level!');
+                return;
+            }
+            playPopSound();
+            if (bgmEnabled && !bgmPlaying) startBGM();
+            loadLevel(levelNum);
+        }
+
+        function startGame() {
+            playPopSound();
+            if (bgmEnabled && !bgmPlaying) startBGM();
+            stopConfetti();
+            document.getElementById('feedback-modal').classList.add('hidden');
+
+            // Lanjutkan ke level tertinggi yang terbuka atau mulai dari Level 1
+            const nextPlayable = unlockedMaxLevel <= 20 ? unlockedMaxLevel : 1;
+            loadLevel(nextPlayable);
+        }
+
+        /* =========================================================================
+           10. ENGINE GAMEPLAY 4 TINGKATAN SOAL (LEVEL 1 - 20)
+           ========================================================================= */
+        function updateHUD(lvlObj) {
+            const zoneNames = {
+                1: 'Zona Pemula',
+                2: 'Zona Penjelajah',
+                3: 'Zona Cerdas',
+                4: 'Zona Juara'
+            };
+            document.getElementById('zone-badge').textContent = zoneNames[lvlObj.zone] || 'Petualangan';
+            document.getElementById('question-counter').textContent = `Level ${lvlObj.level} / 20`;
+            document.getElementById('star-counter').textContent = `${getStarsCount()} / 20`;
+            document.getElementById('score-counter').textContent = `${getTotalScore()}`;
+        }
+
+        function loadLevel(levelNum) {
+            const lvlObj = LEVELS_DATA.find(l => l.level === levelNum);
+            if (!lvlObj) return;
+
+            currentLevelNum = levelNum;
+            hasAnsweredCurrent = false;
+            showScreen('game-screen');
+            updateHUD(lvlObj);
+
+            const targetAnimal = getAnimalInfo(lvlObj.animalId);
+            const clueBadge = document.getElementById('clue-badge');
+            const promptEl = document.getElementById('question-prompt');
+            const subPromptEl = document.getElementById('question-subprompt');
+            const cardContainer = document.getElementById('animal-card-container');
+            const soundLabel = document.getElementById('animal-sound-label');
+            const choicesContainer = document.getElementById('choices-container');
+
+            // Reset kelas siluet & ukuran kartu
+            cardContainer.classList.remove('animal-silhouette', 'animal-revealed');
+            promptEl.textContent = lvlObj.prompt;
+            choicesContainer.innerHTML = '';
+
+            const buttonThemes = [
+                'from-sky-400 to-sky-600 border-sky-200',
+                'from-amber-400 to-orange-500 border-amber-200',
+                'from-rose-400 to-pink-600 border-rose-200',
+                'from-purple-400 to-indigo-600 border-purple-200'
+            ];
+            const badges = ['A', 'B', 'C', 'D'];
+
+            if (lvlObj.mode === 'basic' || lvlObj.mode === 'explorer') {
+                // ZONA 1 (2 Pilihan) & ZONA 2 (3 Pilihan): Gambar Hewan Penuh Warna
+                clueBadge.classList.add('hidden');
+                subPromptEl.textContent = 'Sentuh gambar hewan untuk mendengar bunyinya, lalu pilih nama hewan yang benar!';
+                cardContainer.className = 'w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 bg-white border-8 border-amber-400 rounded-[36px] p-3 sm:p-4 shadow-2xl flex items-center justify-center animate-float transition-transform group-hover:scale-105 group-active:scale-95';
+                cardContainer.innerHTML = ANIMAL_SVGS[targetAnimal.id];
+                soundLabel.textContent = `Bunyi Hewan: "${targetAnimal.soundText}"`;
+
+                choicesContainer.className = lvlObj.choices.length === 2
+                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 w-full max-w-2xl mb-1 sm:mb-2'
+                    : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-4xl mb-1 sm:mb-2';
+
+                lvlObj.choices.forEach((choiceName, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-bouncy bg-gradient-to-b ${buttonThemes[idx % buttonThemes.length]} border-4 text-white rounded-3xl px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 cursor-pointer shadow-xl`;
+                    btn.innerHTML = `
+                        <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/25 flex items-center justify-center font-bold text-lg sm:text-2xl flex-shrink-0">${badges[idx]}</span>
+                        <span class="text-xl sm:text-2xl md:text-3xl font-bold tracking-wide flex-1 text-center">${choiceName}</span>
+                        <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/25 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">🔊</span>
+                    `;
+                    btn.onclick = () => handleLevelAnswer(btn, choiceName === targetAnimal.name, choiceName, lvlObj);
+                    choicesContainer.appendChild(btn);
+                });
+
+                playAnimalSynthEffect(targetAnimal.id);
+                setTimeout(() => speakText(lvlObj.voicePrompt, true), 620);
+
+            } else if (lvlObj.mode === 'riddle') {
+                // ZONA 3: TEBAK CIRI & HABITAT (Kartu Detektif + 3 Pilihan Bergambar)
+                clueBadge.classList.remove('hidden');
+                subPromptEl.textContent = 'Sentuh tanda tanya untuk mendengar bunyi hewannya, lalu pilih gambar hewan yang cocok!';
+                cardContainer.className = 'w-32 h-32 sm:w-40 sm:h-40 bg-amber-50 border-8 border-amber-400 rounded-[36px] p-3 shadow-xl flex flex-col items-center justify-center animate-float transition-transform group-hover:scale-105';
+                cardContainer.innerHTML = `
+                    <div class="text-5xl sm:text-6xl">🕵️‍♂️❓</div>
+                    <span class="text-xs sm:text-sm font-bold text-amber-800 mt-1">Siapakah Aku?</span>
+                `;
+                soundLabel.textContent = `Dengar Petunjuk Bunyi: "${targetAnimal.soundText}"`;
+
+                choicesContainer.className = 'grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-4xl mb-1 sm:mb-2';
+
+                lvlObj.choices.forEach((choiceAnimalId, idx) => {
+                    const optAnimal = getAnimalInfo(choiceAnimalId);
+                    const btn = document.createElement('button');
+                    btn.className = `btn-bouncy bg-white border-4 border-sky-400 hover:border-amber-400 text-slate-800 rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-center gap-1 cursor-pointer shadow-xl`;
+                    btn.innerHTML = `
+                        <div class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center pointer-events-none">
+                            ${ANIMAL_SVGS[optAnimal.id]}
+                        </div>
+                        <span class="text-sm sm:text-xl font-bold tracking-wide text-center pointer-events-none">
+                            ${optAnimal.name}
+                        </span>
+                    `;
+                    btn.onclick = () => handleLevelAnswer(btn, optAnimal.id === targetAnimal.id, optAnimal.name, lvlObj);
+                    choicesContainer.appendChild(btn);
+                });
+
+                speakText(lvlObj.voicePrompt, true);
+
+            } else if (lvlObj.mode === 'silhouette') {
+                // ZONA 4: TEBAK BAYANGAN / SILUET & SUARA (4 Pilihan Tombol)
+                clueBadge.classList.add('hidden');
+                subPromptEl.textContent = 'Perhatikan bentuk bayangan hitam dan dengarkan bunyi hewannya!';
+                cardContainer.className = 'w-40 h-40 sm:w-52 sm:h-52 bg-gradient-to-b from-indigo-100 to-purple-100 border-8 border-purple-400 rounded-[36px] p-3 sm:p-4 shadow-2xl flex items-center justify-center animate-float animal-silhouette transition-transform group-hover:scale-105';
+                cardContainer.innerHTML = ANIMAL_SVGS[targetAnimal.id];
+                soundLabel.textContent = `Bunyi Misterius: "${targetAnimal.soundText}"`;
+
+                choicesContainer.className = 'grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-3xl mb-1 sm:mb-2';
+
+                lvlObj.choices.forEach((choiceName, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-bouncy bg-gradient-to-b ${buttonThemes[idx % buttonThemes.length]} border-4 text-white rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2 cursor-pointer shadow-xl`;
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-white/25 flex items-center justify-center font-bold text-base sm:text-xl flex-shrink-0">${badges[idx]}</span>
+                        <span class="text-base sm:text-2xl font-bold tracking-wide flex-1 text-center">${choiceName}</span>
+                        <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-white/25 flex items-center justify-center text-base sm:text-lg flex-shrink-0">🔊</span>
+                    `;
+                    btn.onclick = () => handleLevelAnswer(btn, choiceName === targetAnimal.name, choiceName, lvlObj);
+                    choicesContainer.appendChild(btn);
+                });
+
+                playAnimalSynthEffect(targetAnimal.id);
+                setTimeout(() => speakText(lvlObj.voicePrompt, true), 620);
+            }
+        }
+
+        function playCurrentAnimalSound() {
+            const lvlObj = LEVELS_DATA.find(l => l.level === currentLevelNum);
+            if (!lvlObj) return;
+            playAnimalSynthEffect(lvlObj.animalId);
+
+            const card = document.getElementById('animal-card-container');
+            card.style.transform = 'scale(1.08)';
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 220);
+        }
+
+        function handleLevelAnswer(btnEl, isCorrect, spokenChoiceLabel, lvlObj) {
+            if (hasAnsweredCurrent) return;
+
+            const targetAnimal = getAnimalInfo(lvlObj.animalId);
+
+            if (isCorrect) {
+                hasAnsweredCurrent = true;
+
+                // Jika mode siluet, buka bayangan menjadi penuh warna!
+                if (lvlObj.mode === 'silhouette') {
+                    const card = document.getElementById('animal-card-container');
+                    card.classList.remove('animal-silhouette');
+                    card.classList.add('animal-revealed');
+                }
+
+                // Simpan progres bintang & buka level berikutnya
+                completedLevels[lvlObj.level] = true;
+                if (lvlObj.level >= unlockedMaxLevel && lvlObj.level < 20) {
+                    unlockedMaxLevel = lvlObj.level + 1;
+                }
+                saveProgress();
+                updateHUD(lvlObj);
+
+                playSuccessSound();
+                setTimeout(() => playAnimalSynthEffect(targetAnimal.id), 320);
+
+                // Tampilkan Modal Apresiasi
+                setTimeout(() => {
+                    document.getElementById('modal-animal-svg').innerHTML = ANIMAL_SVGS[targetAnimal.id];
+                    document.getElementById('modal-feedback-title').textContent = `Benar! Ini ${targetAnimal.name}!`;
+                    document.getElementById('modal-feedback-desc').textContent = targetAnimal.fact;
+
+                    const nextBtn = document.getElementById('btn-next-question');
+                    if (lvlObj.level >= 20) {
+                        nextBtn.innerHTML = `<span>Lihat Piala Juara</span> <span>🏆</span>`;
+                    } else {
+                        nextBtn.innerHTML = `<span>Lanjut Level ${lvlObj.level + 1}</span> <span>➡️</span>`;
+                    }
+
+                    document.getElementById('feedback-modal').classList.remove('hidden');
+                    speakText(`Benar sekali! ${targetAnimal.narration}`, false);
+                }, lvlObj.mode === 'silhouette' ? 650 : 180);
+
+            } else {
+                playGentleBounceSound();
+                btnEl.classList.remove('animate-wobble');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('animate-wobble');
+
+                speakText(`Itu ${spokenChoiceLabel}. Ayo coba pilih jawaban yang paling tepat!`, false);
+            }
+        }
+
+        function goToNextLevel() {
+            playPopSound();
+            document.getElementById('feedback-modal').classList.add('hidden');
+
+            if (currentLevelNum < 20) {
+                loadLevel(currentLevelNum + 1);
+            } else {
+                showVictoryScreen();
+            }
+        }
+
+        function showVictoryScreen() {
+            showScreen('victory-screen');
+            document.getElementById('final-stars-text').textContent = `${getStarsCount()} / 20 ⭐`;
+            document.getElementById('final-score-text').textContent = `${getTotalScore()}`;
+            document.getElementById('victory-summary-text').textContent = `Luar biasa! Kamu berhasil menyelesaikan seluruh 20 level petualangan mengenal hewan!`;
+
+            playVictoryFanfare();
+            startConfetti();
+            speakText('Hore! Selamat, kamu hebat sekali! Kamu berhasil menaklukkan seluruh dua puluh level dan menjadi Juara Dunia Hewanku!', true);
+        }
+
+        /* =========================================================================
+           11. ANIMASI KONFETI PERAYAAN (HTML5 CANVAS)
+           ========================================================================= */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function startConfetti() {
+            confettiPieces = [];
+            const colors = ['#FF6B6B', '#FFD43B', '#51CF66', '#4DABF7', '#CC5DE8', '#FF922B'];
+            for (let i = 0; i < 130; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    w: Math.random() * 12 + 8,
+                    h: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2,
+                    vx: Math.random() * 2 - 1,
+                    rot: Math.random() * 360,
+                    vRot: Math.random() * 6 - 3
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiPieces.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.vRot;
+                if (p.y > confettiCanvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * confettiCanvas.width;
+                }
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                cCtx.restore();
+            });
+            confettiAnimId = requestAnimationFrame(animateConfetti);
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+    </script>
+</body>
+</html>
